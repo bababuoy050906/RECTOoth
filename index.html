@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261119">
+  <link rel="stylesheet" href="styles.css?v=20261201">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <!-- heic2any converts HEIC images in browsers that cannot display them natively. -->
   <script defer src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
@@ -18,8 +18,8 @@
   <!-- Leaflet draws the optional meetup map (OpenStreetMap tiles). -->
   <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <!-- Your settings, including the Messenger link. -->
-  <script defer src="config.js?v=20261119"></script>
-  <script defer src="app.js?v=20261119"></script>
+  <script defer src="config.js?v=20261201"></script>
+  <script defer src="app.js?v=20261201"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -37,6 +37,8 @@
       <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
       <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.4"/></symbol>
+      <symbol id="i-plus_" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-minus_" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
       <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
       <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
     </defs>
@@ -70,11 +72,16 @@
     </a>
     <div class="topbar-right">
       <span class="location-note">A tooth library for Manila</span>
+      <button class="list-btn" id="listBtn" type="button">Your list <span class="list-count" id="listCount">0</span></button>
       <button class="icon-button" id="refreshButton" type="button" aria-label="Refresh library" title="Refresh library">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6.5L20 12M4 12l2 5.5A7 7 0 0 0 18.4 15"/></svg>
       </button>
     </div>
   </header>
+  <nav class="modes hidden" id="modeBar" aria-label="Browse">
+    <button class="mode-btn" id="modeStd" type="button">Standard teeth</button>
+    <button class="mode-btn" id="modeSp" type="button">Special cases</button>
+  </nav>
 
   <main id="app" class="app-shell">
     <section class="hero" id="homeView">
@@ -82,11 +89,31 @@
       <h1>Find the right<br><span>tooth for your studies.</span></h1>
       <p class="hero-copy">Browse individual specimens, inspect every angle, and find your next study piece.</p>
       <div class="section-heading">
-        <div>
-          <span class="micro-label">THE COLLECTION</span>
-          <h2>Choose a tooth type</h2>
-        </div>
+        <div><span class="micro-label">WHAT ARE YOU AFTER?</span><h2>Choose where to start</h2></div>
         <span class="collection-count" id="totalCount">Loading library…</span>
+      </div>
+      <div class="choice-grid">
+        <button class="choice-card" id="chooseStd" type="button">
+          <span class="micro-label">STANDARD TEETH</span>
+          <strong>Everyday practice teeth</strong>
+          <span class="choice-text">Pick a type and an FDI number, take a random one, or order in bulk. No photos.</span>
+          <span class="choice-stock" id="stdStock">—</span>
+        </button>
+        <button class="choice-card" id="chooseSp" type="button">
+          <span class="micro-label">SPECIAL CASES</span>
+          <strong>Teeth with a condition</strong>
+          <span class="choice-text">Carious, restored, root-canal treated and more. Each one is photographed from every angle.</span>
+          <span class="choice-stock" id="spStock">—</span>
+        </button>
+      </div>
+      <p class="home-footnote">You can mix both in one pre-order. Everything you add goes to Your list.</p>
+    </section>
+
+    <section class="catalog-view hidden" id="stdView">
+      <button class="back-link hidden" id="stdBack" type="button"><span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg></span> Back</button>
+      <div class="catalog-heading">
+        <div><span class="micro-label">STANDARD TEETH</span><h1 id="stdTitle">Choose a tooth type</h1><p id="stdSub">Standard teeth are clean everyday practice teeth with no photos.</p></div>
+        <div class="catalog-total" id="stdTotal">0 in stock</div>
       </div>
       <div class="type-grid" id="typeGrid">
         <button class="type-card" data-type="i" type="button">
@@ -110,15 +137,29 @@
           <span class="card-arrow"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-arrow-ne"/></svg></span>
         </button>
       </div>
-      <p class="home-footnote">Specimens are individually photographed. Select a card to inspect its views.</p>
+      <div class="hidden" id="stdNumbers"><div class="num-grid" id="numGrid"></div></div>
+      <div class="hidden" id="bulkView">
+        <div class="chips" id="bulkPresets"></div>
+        <div class="bulk-rows" id="bulkRows"></div>
+        <button class="primary-btn" id="bulkAdd" type="button"><span>Add bulk set to list</span></button>
+      </div>
+      <button class="btn-line" id="bulkBtn" type="button">Need many? Build a bulk order</button>
+    </section>
+
+    <section class="catalog-view hidden" id="spView">
+      <div class="catalog-heading">
+        <div><span class="micro-label">SPECIAL CASES</span><h1>Choose a category</h1><p>Each tooth in these categories has its own photos from every angle.</p></div>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
     </section>
 
     <section class="catalog-view hidden" id="catalogView">
-      <button class="back-link" id="backHome" type="button"><span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg></span> All tooth types</button>
+      <button class="back-link" id="backHome" type="button"><span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg></span> All categories</button>
       <div class="catalog-heading">
         <div><span class="micro-label">BROWSE COLLECTION</span><h1 id="catalogTitle">Incisors</h1><p id="catalogSubtitle">Available specimens</p></div>
         <div class="catalog-total" id="catalogTotal">0 pieces</div>
       </div>
+      <div class="chips" id="catChips"></div>
       <div class="tooth-grid" id="toothGrid"></div>
       <div class="empty-state hidden" id="emptyState"><div class="empty-orbit"><span></span></div><h3>No stock yet</h3><p>There are no specimens in this category right now. Check back after the library is updated.</p></div>
       <div class="sold-section hidden" id="soldSection">
@@ -168,9 +209,27 @@
             <div class="scrub-thumb" id="scrubThumb"></div>
           </div>
         </div>
-        <button class="preorder-btn" id="preorderButton" type="button"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg><span id="preorderLabel">Pre-order this tooth</span></button>
+        <button class="preorder-btn" id="preorderButton" type="button"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg><span id="preorderLabel">Add to list</span></button>
       </div>
       <p class="stage-hint">Drag the specimen or the slider to examine each angle.</p>
+    </div>
+  </section>
+
+  <section class="modal hidden" id="listModal" role="dialog" aria-modal="true" aria-labelledby="listTitle">
+    <div class="modal-backdrop" id="listBackdrop"></div>
+    <div class="modal-panel" id="listPanel">
+      <button class="modal-close" id="listClose" type="button" aria-label="Close"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+      <span class="micro-label">YOUR LIST</span>
+      <h2 id="listTitle">Ready to pre-order?</h2>
+      <div class="list-lines" id="listLines"></div>
+      <p class="undo-row hidden" id="undoRow"><span id="undoText"></span><button id="undoBtn" type="button">Undo</button></p>
+      <p class="list-total" id="listTotal"></p>
+      <div class="list-actions">
+        <button class="secondary-btn" id="listAddStd" type="button"><span>Add standard teeth</span></button>
+        <button class="secondary-btn" id="listAddSp" type="button"><span>Add a special case</span></button>
+      </div>
+      <button class="primary-btn" id="listOrder" type="button"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg><span>Pre-order</span></button>
+      <button class="mini-btn" id="listClear" type="button">Clear list</button>
     </div>
   </section>
 
@@ -242,11 +301,25 @@
             <a class="secondary-btn is-locked" id="shotDownload" href="#" download><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-download"/></svg><span>Save image</span></a>
           </li>
         </ol>
-        <button class="secondary-btn" id="preDone" type="button">Back to the tooth</button>
+        <button class="secondary-btn" id="preDone" type="button">Back to my list</button>
       </div>
     </div>
   </section>
 
+  <div class="add-bar hidden" id="addBar">
+    <div class="add-info"><span class="micro-label">SELECTED</span><strong id="addLabel">Pick a number or Random</strong></div>
+    <div class="stepper" role="group" aria-label="Quantity">
+      <button type="button" id="qMinus" aria-label="Fewer"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-minus_"/></svg></button>
+      <span id="qVal">0</span>
+      <button type="button" id="qPlus" aria-label="More"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-plus_"/></svg></button>
+    </div>
+    <button class="primary-btn" id="addBtn" type="button">Add to list</button>
+  </div>
+  <div class="added-note hidden" id="addedNote" role="status">
+    <span id="addedText">Added to your list.</span>
+    <button type="button" id="addedOther">Add a special case</button>
+    <button type="button" id="addedView">View list</button>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <footer class="site-footer"><span>RECTOoth</span><span>Independent student specimen collection · Sampaloc, Manila</span></footer>
 </body>
