@@ -454,30 +454,366 @@
     return button;
   }
 
+  /* ---------- Standard stock, special categories and Your list ---------- */
+  const TYPES = ["i", "c", "p", "m"];
+  const FDI_NUMBERS = {
+    i: [12, 11, 21, 22, 42, 41, 31, 32],
+    c: [13, 23, 43, 33],
+    p: [15, 14, 24, 25, 45, 44, 34, 35],
+    m: [18, 17, 16, 26, 27, 28, 48, 47, 46, 36, 37, 38]
+  };
+  const QUADRANT = { 1: "Upper right", 2: "Upper left", 3: "Lower left", 4: "Lower right" };
+  const IN_DEMAND = new Set([11, 12, 21, 22, 14, 15, 24, 25, 34, 35, 44, 45, 16, 26, 36, 46]);
+  const CATEGORIES = [
+    { id: "carious", title: "Carious (decayed)", blurb: "Decay to find, excavate and restore.", types: ["i", "c", "p", "m"] },
+    { id: "restored", title: "Restored (fillings)", blurb: "Existing fillings to remove or replace.", types: ["i", "c", "p", "m"] },
+    { id: "rct", title: "Root-canal treated", blurb: "Already treated, for retreatment practice.", types: ["i", "c", "p", "m"] },
+    { id: "canals", title: "Extra canals or roots", blurb: "More canals or roots than usual.", types: ["i", "p", "m"] },
+    { id: "curved", title: "Curved or hooked roots", blurb: "Challenging root shapes.", types: ["i", "c", "p", "m"] },
+    { id: "fused", title: "Fused roots", blurb: "Roots joined into one mass.", types: ["m"] },
+    { id: "impacted", title: "Impacted", blurb: "Teeth that never fully erupted.", types: ["c", "m"] },
+    { id: "fractured", title: "Fractured or cracked", blurb: "Crown or root fractures.", types: ["i", "c", "p", "m"] },
+    { id: "worn", title: "Worn crowns", blurb: "Attrition, abrasion or erosion.", types: ["i", "c", "p", "m"] },
+    { id: "calculus", title: "Calculus or exposed roots", blurb: "For scaling and root planing practice.", types: ["i", "c", "p", "m"] },
+    { id: "primary", title: "Primary (baby) teeth", blurb: "For pediatric dentistry practice.", types: ["i", "c", "m"] },
+    { id: "anomaly", title: "Developmental anomalies", blurb: "Unusual shapes and structure.", types: ["i", "c", "p", "m"] },
+    { id: "other", title: "Other", blurb: "Anything else of interest.", types: ["i", "c", "p", "m"] }
+  ];
+  const TOOTH_PATH = "M8 12C8 7 11 4 15 4C18 4 20 6 24 6C28 6 30 4 33 4C37 4 40 7 40 12C40 18 39 23 37.5 27C36.5 30 36 34 35.5 39L34.5 50C34.3 53 32.5 55 30 55C27.5 55 26.3 53.5 26 51L25 40C24.8 38.5 23.2 38.5 23 40L22 51C21.7 53.5 20.5 55 18 55C15.5 55 13.7 53 13.5 50L12.5 39C12 34 11.5 30 10.5 27C9 23 8 18 8 12Z";
+  const ICON = (name) => `<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
+
+  function categoryArt(id) {
+    const outline = 'fill="#f8f3e6" stroke="#cdb987" stroke-width="1.6" stroke-linejoin="round"';
+    const base = `<path d="${TOOTH_PATH}" ${outline}/>`;
+    const line = (d, w = 2.4) => `<path d="${d}" stroke="#b5655a" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+    let body = base;
+    if (id === "carious") body += '<circle cx="24" cy="16" r="5.2" fill="#6b4a3a"/><circle cx="32" cy="22" r="2.6" fill="#6b4a3a"/>';
+    else if (id === "restored") body += '<rect x="17" y="9" width="14" height="10" rx="3" fill="#b9bdc2" stroke="#8f959b" stroke-width="1.2"/>';
+    else if (id === "rct") body += line("M18 33V51M30 33V51", 2.6);
+    else if (id === "canals") body += line("M16 33V50M20.5 33V50M28 33V50M32.5 33V50", 1.8);
+    else if (id === "curved") body += line("M18 31C13 38 22 43 16 52M30 31C25 38 34 43 29 52", 2.2);
+    else if (id === "fused") body += `<path d="M21.5 38H26.5V53H21.5Z" fill="#f8f3e6"/><path d="M21.5 53C23 54.5 25 54.5 26.5 53" fill="none" stroke="#cdb987" stroke-width="1.6"/>`;
+    else if (id === "impacted") body = `<g transform="translate(4.8 6) scale(.8) rotate(70 24 30)">${base}</g><path d="M2 14H46" stroke="#b5655a" stroke-width="1.8" stroke-dasharray="3 3"/>`;
+    else if (id === "fractured") body += '<path d="M20 6L25 14L21 21L27 28L23 35" stroke="#6b4a3a" stroke-width="1.8" fill="none" stroke-linejoin="round"/>';
+    else if (id === "worn") body = `<defs><clipPath id="catClipWorn"><rect x="0" y="10" width="48" height="52"/></clipPath></defs><g clip-path="url(#catClipWorn)">${base}</g><path d="M8.5 10H39.5" stroke="#cdb987" stroke-width="1.6"/>`;
+    else if (id === "calculus") body += '<g fill="#b79a6b"><circle cx="10.5" cy="30" r="2.4"/><circle cx="13.5" cy="35" r="2"/><circle cx="37.5" cy="30" r="2.4"/><circle cx="34.5" cy="35" r="2"/><circle cx="24" cy="33" r="1.6"/></g>';
+    else if (id === "primary") body = `<g transform="translate(6 10) scale(.75)">${base}</g>`;
+    else if (id === "anomaly") body += `<path d="M21 6C21 -1 27 -1 27 6Z" ${outline}/><circle cx="24" cy="2.6" r="1.5" fill="#b5655a"/>`;
+    return `<svg viewBox="0 -4 48 62" width="56" height="68" aria-hidden="true" focusable="false">${body}</svg>`;
+  }
+
+  const typeOf = (n) => TYPES.find((t) => FDI_NUMBERS[t].includes(n));
+  const stdItem = (n) => (state.stdMap && state.stdMap.get(n)) || { count: 0, price: null };
+  const typeStock = (t) => FDI_NUMBERS[t].reduce((s, n) => s + stdItem(n).count, 0);
+  const sumQty = (list) => list.reduce((s, l) => s + l.qty, 0);
+
+  let cart = [];
+  try { cart = JSON.parse(localStorage.getItem("rectooth-list") || "[]"); } catch (_) { cart = []; }
+  if (!Array.isArray(cart)) cart = [];
+  let lastRemoved = null, undoTimer = 0, addedTimer = 0;
+
+  const stdInCart = (n) => sumQty(cart.filter((l) => l.kind === "std" && l.number === n));
+  const freeNumber = (n) => stdItem(n).count - stdInCart(n);
+  const freeType = (t) => typeStock(t) - sumQty(cart.filter((l) => l.type === t && (l.kind === "std" || l.kind === "random")));
+
+  function randomPrice(t) {
+    let sum = 0, count = 0;
+    for (const n of FDI_NUMBERS[t]) {
+      const it = stdItem(n);
+      if (it.count > 0 && it.price != null) { sum += it.price * it.count; count += it.count; }
+    }
+    return count ? Math.round(sum / count) : null;
+  }
+  function unitPrice(l) {
+    if (l.kind === "std") return stdItem(l.number).price;
+    if (l.kind === "random") return randomPrice(l.type);
+    const t = (state.manifest.teeth || []).find((x) => x.name === l.name);
+    return t && t.price != null ? t.price : null;
+  }
+  function lineLabel(l) {
+    const info = TYPE_INFO[l.type];
+    if (l.kind === "std") return `${info.label}, FDI ${l.number}`;
+    if (l.kind === "random") return `${info.label}, random numbers`;
+    return `${l.name}, ${l.categoryTitle || "Special case"} (${info.label})`;
+  }
+  function listTotals(items) {
+    let sum = 0, unknown = 0, estimated = false;
+    for (const l of items) {
+      const p = unitPrice(l);
+      if (p == null) unknown += l.qty; else sum += p * l.qty;
+      if (l.kind === "random") estimated = true;
+    }
+    return { sum, unknown, estimated };
+  }
+  function totalText(items) {
+    const t = listTotals(items);
+    let s = `${t.estimated ? "Estimated total" : "Total"}: ${formatPeso(t.sum)}`;
+    if (t.unknown) s += ` plus ${t.unknown} with price to be confirmed`;
+    return s;
+  }
+
+  function saveCart() {
+    try { localStorage.setItem("rectooth-list", JSON.stringify(cart)); } catch (_) { /* private mode */ }
+    const n = sumQty(cart);
+    $("listCount").textContent = String(n);
+    $("listBtn").classList.toggle("has-items", n > 0);
+  }
+
+  function pruneCart() {
+    const next = [];
+    for (const l of cart) {
+      if (l.kind === "special") { if ((state.manifest.teeth || []).some((t) => t.name === l.name && t.status === "available")) next.push(l); }
+      else if (l.kind === "std") { const q = Math.min(l.qty, stdItem(l.number).count); if (q > 0) next.push({ ...l, qty: q }); }
+    }
+    for (const l of cart) {
+      if (l.kind !== "random") continue;
+      const used = sumQty(next.filter((x) => x.type === l.type && (x.kind === "std" || x.kind === "random")));
+      const q = Math.min(l.qty, typeStock(l.type) - used);
+      if (q > 0) next.push({ ...l, qty: q });
+    }
+    cart = next;
+    saveCart();
+  }
+
+  function noteAdded(text) {
+    $("addedText").textContent = text;
+    $("addedOther").textContent = state.mode === "special" ? "Add standard teeth" : "Add a special case";
+    $("addedNote").classList.remove("hidden");
+    clearTimeout(addedTimer);
+    addedTimer = setTimeout(() => $("addedNote").classList.add("hidden"), 7000);
+  }
+  function addStd(number, qty) {
+    const q = Math.min(qty, freeNumber(number));
+    if (q <= 0) return showToast("No more of that number in stock.");
+    const key = `std-${number}`, line = cart.find((l) => l.key === key);
+    if (line) line.qty += q; else cart.push({ key, kind: "std", number, type: typeOf(number), qty: q });
+    saveCart();
+    noteAdded(`Added ${q} x FDI ${number} to your list.`);
+  }
+  function addRandom(type, qty, quiet) {
+    const q = Math.min(qty, freeType(type));
+    if (q <= 0) return false;
+    const key = `rand-${type}`, line = cart.find((l) => l.key === key);
+    if (line) line.qty += q; else cart.push({ key, kind: "random", type, qty: q });
+    saveCart();
+    if (!quiet) noteAdded(`Added ${q} x ${TYPE_INFO[type].label} (random) to your list.`);
+    return true;
+  }
+  function addSpecial(tooth) {
+    const key = `sp-${tooth.name}`;
+    if (cart.some((l) => l.key === key)) return showToast("That tooth is already in your list.");
+    cart.push({ key, kind: "special", name: tooth.name, type: tooth.typeLetter, category: tooth.category || "other", categoryTitle: tooth.categoryTitle, qty: 1 });
+    saveCart();
+    noteAdded(`Added ${tooth.name} to your list.`);
+  }
+
+  /* views */
+  const stdView = $("stdView"), spView = $("spView");
+  function showView(name) {
+    homeView.classList.toggle("hidden", name !== "home");
+    stdView.classList.toggle("hidden", name !== "std");
+    spView.classList.toggle("hidden", name !== "special");
+    catalogView.classList.toggle("hidden", name !== "category");
+    stage.classList.add("hidden");
+    $("modeBar").classList.toggle("hidden", name === "home");
+    $("modeStd").classList.toggle("on", name === "std");
+    $("modeSp").classList.toggle("on", name === "special" || name === "category");
+    state.activeType = name === "category" ? state.cat : null;
+    updateAddBar();
+    window.scrollTo(0, 0);
+  }
+  function showHome() { state.mode = "home"; showView("home"); }
+  function showStandard() { state.mode = "std"; state.stdType = null; state.stdSel = null; state.bulk = false; renderStandard(); showView("std"); }
+  function showSpecial() { state.mode = "special"; state.cat = null; renderCategories(); showView("special"); }
+
   function renderHome() {
     const teeth = state.manifest.teeth || [];
-    $("totalCount").textContent = `${state.manifest.counts?.available ?? teeth.filter(t => t.status === "available").length} available`;
+    const stdAll = TYPES.reduce((s, t) => s + typeStock(t), 0);
+    const spAvail = teeth.filter((t) => t.status === "available").length;
+    $("totalCount").textContent = `${stdAll + spAvail} available`;
+    $("stdStock").textContent = `${stdAll} in stock`;
+    $("spStock").textContent = `${spAvail} in stock`;
     document.querySelectorAll(".type-card").forEach((card) => {
-      const letter = card.dataset.type;
-      const count = teeth.filter(t => t.typeLetter === letter && t.status === "available").length;
-      card.querySelector(".type-count").textContent = `${count} available`;
+      const n = typeStock(card.dataset.type);
+      card.querySelector(".type-count").textContent = n > 0 ? `${n} in stock` : "Out of stock";
     });
   }
 
-  function openCatalog(letter) {
-    state.activeType = letter;
-    const info = TYPE_INFO[letter];
-    if (!info) return;
-    homeView.classList.add("hidden");
-    catalogView.classList.remove("hidden");
-    stage.classList.add("hidden");
-    $("catalogTitle").textContent = info.plural;
-    const all = (state.manifest.teeth || []).filter(t => t.typeLetter === letter);
-    const main = all.filter(t => t.status === "available" || t.status === "marked_sold")
-      .sort((a, b) => a.number - b.number);
-    const sold = all.filter(t => t.status === "sold_copy")
-      .sort((a, b) => a.number - b.number || (a.romanIndex || 0) - (b.romanIndex || 0));
-    $("catalogSubtitle").textContent = `${main.filter(t => t.status === "available").length} available specimens`;
+  /* standard teeth */
+  state.bulkQty = { i: 0, c: 0, p: 0, m: 0 };
+  function renderStandard() {
+    const t = state.stdType, bulk = !!state.bulk;
+    $("typeGrid").classList.toggle("hidden", !!t || bulk);
+    $("stdNumbers").classList.toggle("hidden", !t || bulk);
+    $("bulkView").classList.toggle("hidden", !bulk);
+    $("bulkBtn").classList.toggle("hidden", bulk);
+    $("stdBack").classList.toggle("hidden", !t && !bulk);
+    $("stdTitle").textContent = bulk ? "Bulk order" : t ? TYPE_INFO[t].plural : "Choose a tooth type";
+    $("stdSub").textContent = bulk ? "Set how many of each type. We pick the numbers from what is in stock."
+      : t ? "Pick an FDI number, or choose Random." : "Standard teeth are clean everyday practice teeth with no photos.";
+    $("stdTotal").textContent = `${TYPES.reduce((s, x) => s + typeStock(x), 0)} in stock`;
+    if (bulk) renderBulk(); else if (t) renderNumbers();
+    renderHome();
+    updateAddBar();
+  }
+
+  function numTile(n) {
+    const type = state.stdType, random = n === "random";
+    const free = random ? freeType(type) : freeNumber(n);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "num-tile" + (random ? " random" : "") + (state.stdSel === n ? " selected" : "") + (free <= 0 ? " out" : free <= 3 ? " low" : "");
+    b.disabled = free <= 0;
+    b.setAttribute("aria-pressed", String(state.stdSel === n));
+    const title = document.createElement("strong");
+    title.textContent = random ? "Random" : String(n);
+    const sub = document.createElement("small");
+    sub.textContent = random ? "Any number" : QUADRANT[Math.floor(n / 10)];
+    const stock = document.createElement("span");
+    stock.className = "stock";
+    stock.textContent = free <= 0 ? "Out of stock" : free <= 3 ? `Only ${free} left` : `${free} in stock`;
+    b.append(title, sub, stock);
+    if (!random && IN_DEMAND.has(n)) { const tag = document.createElement("em"); tag.textContent = "In demand"; b.append(tag); }
+    if (state.stdSel === n) b.insertAdjacentHTML("beforeend", ICON("check").replace('class="icon"', 'class="icon check"'));
+    b.addEventListener("click", () => { state.stdSel = n; state.stdQty = 1; renderNumbers(); updateAddBar(); });
+    return b;
+  }
+  function renderNumbers() {
+    const grid = $("numGrid");
+    grid.replaceChildren(numTile("random"), ...FDI_NUMBERS[state.stdType].map(numTile));
+  }
+
+  function updateAddBar() {
+    const show = state.mode === "std" && !!state.stdType && !state.bulk;
+    $("addBar").classList.toggle("hidden", !show);
+    document.body.classList.toggle("has-addbar", show);
+    if (!show) return;
+    const sel = state.stdSel, type = state.stdType;
+    const free = sel == null ? 0 : sel === "random" ? freeType(type) : freeNumber(sel);
+    state.stdQty = Math.max(1, Math.min(state.stdQty || 1, Math.max(free, 1)));
+    $("addLabel").textContent = sel == null ? "Pick a number or Random" : sel === "random" ? `${TYPE_INFO[type].label}, random number` : `${TYPE_INFO[type].label}, FDI ${sel}`;
+    $("qVal").textContent = sel == null ? "0" : String(state.stdQty);
+    $("qMinus").disabled = sel == null || state.stdQty <= 1;
+    $("qPlus").disabled = sel == null || state.stdQty >= free;
+    const price = sel == null ? null : sel === "random" ? randomPrice(type) : stdItem(sel).price;
+    $("addBtn").disabled = sel == null || free <= 0;
+    $("addBtn").textContent = price == null ? "Add to list" : `Add to list, ${sel === "random" ? "about " : ""}${formatPeso(price * state.stdQty)}`;
+  }
+  $("qMinus").addEventListener("click", () => { state.stdQty = Math.max(1, (state.stdQty || 1) - 1); updateAddBar(); });
+  $("qPlus").addEventListener("click", () => { state.stdQty = (state.stdQty || 1) + 1; updateAddBar(); });
+  $("addBtn").addEventListener("click", () => {
+    const sel = state.stdSel;
+    if (sel == null) return;
+    if (sel === "random") addRandom(state.stdType, state.stdQty); else addStd(sel, state.stdQty);
+    state.stdQty = 1;
+    renderNumbers();
+    updateAddBar();
+  });
+
+  /* bulk */
+  function renderBulk() {
+    const presets = [10, 25, 50, 0].map((n) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.dataset.n = String(n);
+      b.textContent = n ? `${n} mixed` : "Clear";
+      return b;
+    });
+    $("bulkPresets").replaceChildren(...presets);
+    $("bulkRows").replaceChildren(...TYPES.map((t) => {
+      const free = freeType(t), q = state.bulkQty[t];
+      const row = document.createElement("div");
+      row.className = "bulk-row";
+      row.innerHTML = `<div><strong>${TYPE_INFO[t].plural}</strong><small>${free > 0 ? `${free} available` : "Out of stock"}</small></div>
+        <div class="stepper"><button type="button" data-t="${t}" data-d="-1" aria-label="Fewer" ${q <= 0 ? "disabled" : ""}>${ICON("minus_")}</button><span>${q}</span><button type="button" data-t="${t}" data-d="1" aria-label="More" ${q >= free ? "disabled" : ""}>${ICON("plus_")}</button></div>`;
+      return row;
+    }));
+    const total = TYPES.reduce((s, t) => s + state.bulkQty[t], 0);
+    $("bulkAdd").disabled = total === 0;
+    $("bulkAdd").querySelector("span").textContent = total ? `Add ${total} teeth to list` : "Add bulk set to list";
+  }
+  $("bulkPresets").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-n]");
+    if (!b) return;
+    let left = Number(b.dataset.n);
+    const q = { i: 0, c: 0, p: 0, m: 0 };
+    let moved = true;
+    while (left > 0 && moved) {
+      moved = false;
+      for (const t of TYPES) if (left > 0 && q[t] < freeType(t)) { q[t]++; left--; moved = true; }
+    }
+    state.bulkQty = q;
+    renderBulk();
+  });
+  $("bulkRows").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-t]");
+    if (!b) return;
+    const t = b.dataset.t;
+    state.bulkQty[t] = Math.max(0, Math.min(freeType(t), state.bulkQty[t] + Number(b.dataset.d)));
+    renderBulk();
+  });
+  $("bulkAdd").addEventListener("click", () => {
+    let added = 0;
+    for (const t of TYPES) if (state.bulkQty[t] > 0 && addRandom(t, state.bulkQty[t], true)) added += state.bulkQty[t];
+    state.bulkQty = { i: 0, c: 0, p: 0, m: 0 };
+    state.bulk = false; state.stdType = null; state.stdSel = null;
+    renderStandard();
+    window.scrollTo(0, 0);
+    if (added) noteAdded(`Bulk set of ${added} teeth added to your list.`);
+  });
+  $("bulkBtn").addEventListener("click", () => { state.bulk = true; renderStandard(); window.scrollTo(0, 0); });
+  $("stdBack").addEventListener("click", () => {
+    if (state.bulk) state.bulk = false; else { state.stdType = null; state.stdSel = null; }
+    renderStandard();
+  });
+  $("typeGrid").addEventListener("click", (event) => {
+    const card = event.target.closest(".type-card");
+    if (!card || !state.manifest) return;
+    state.stdType = card.dataset.type; state.stdSel = null; state.stdQty = 1;
+    renderStandard();
+    window.scrollTo(0, 0);
+  });
+
+  /* special cases */
+  const catOf = (t) => t.category || "other";
+  function renderCategories() {
+    const teeth = state.manifest.teeth || [];
+    $("catGrid").replaceChildren(...CATEGORIES.map((c) => {
+      const n = teeth.filter((t) => catOf(t) === c.id && t.status === "available").length;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cat-card" + (n ? "" : " out");
+      b.innerHTML = categoryArt(c.id);
+      const title = document.createElement("strong"); title.textContent = c.title;
+      const blurb = document.createElement("span"); blurb.textContent = c.blurb;
+      const stock = document.createElement("span"); stock.className = "cat-stock"; stock.textContent = n ? `${n} in stock` : "None in stock now";
+      b.append(title, blurb, stock);
+      b.addEventListener("click", () => openCategory(c.id));
+      return b;
+    }));
+  }
+
+  function openCategory(id, only = "all") {
+    const cat = CATEGORIES.find((c) => c.id === id);
+    if (!cat) return;
+    state.mode = "special"; state.cat = id; state.catType = only;
+    const all = (state.manifest.teeth || []).filter((t) => catOf(t) === id);
+    const letters = TYPES.filter((t) => cat.types.includes(t) || all.some((x) => x.typeLetter === t));
+    const chips = ["all", ...letters].map((letter) => {
+      const pool = letter === "all" ? all : all.filter((t) => t.typeLetter === letter);
+      const n = pool.filter((t) => t.status === "available").length;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (only === letter ? " on" : "");
+      b.textContent = `${letter === "all" ? "All" : TYPE_INFO[letter].plural} (${n})`;
+      b.addEventListener("click", () => openCategory(id, letter));
+      return b;
+    });
+    $("catChips").replaceChildren(...chips);
+    const filtered = only === "all" ? all : all.filter((t) => t.typeLetter === only);
+    const main = filtered.filter((t) => t.status === "available" || t.status === "marked_sold").sort((a, b) => a.number - b.number);
+    const sold = filtered.filter((t) => t.status === "sold_copy").sort((a, b) => a.number - b.number || (a.romanIndex || 0) - (b.romanIndex || 0));
+    $("catalogTitle").textContent = cat.title;
+    $("catalogSubtitle").textContent = `${main.filter((t) => t.status === "available").length} available specimens`;
     $("catalogTotal").textContent = `${main.length} ${main.length === 1 ? "piece" : "pieces"}`;
     $("toothGrid").replaceChildren(...main.map(makeToothCard));
     $("emptyState").classList.toggle("hidden", main.length !== 0);
@@ -486,15 +822,100 @@
     $("soldToggle").setAttribute("aria-expanded", "false");
     $("soldGrid").classList.add("hidden");
     $("soldGrid").replaceChildren(...sold.map(makeToothCard));
+    showView("category");
     observeLazyImages(catalogView);
   }
 
-  function returnHome() {
-    state.activeType = null;
-    catalogView.classList.add("hidden");
-    homeView.classList.remove("hidden");
-    stage.classList.add("hidden");
+  function refreshViews() {
+    renderHome();
+    if (state.mode === "std") renderStandard();
+    else if (state.mode === "special") { if (state.cat) openCategory(state.cat, state.catType); else renderCategories(); }
+    saveCart();
   }
+
+  /* Your list */
+  function renderList() {
+    const box = $("listLines");
+    box.replaceChildren();
+    if (!cart.length) {
+      const p = document.createElement("p");
+      p.className = "list-empty";
+      p.textContent = "Your list is empty. Add standard teeth or a special case to begin.";
+      box.append(p);
+    }
+    for (const l of cart) {
+      const row = document.createElement("div");
+      row.className = "list-line";
+      row.dataset.key = l.key;
+      const info = document.createElement("div");
+      info.className = "info";
+      const name = document.createElement("strong"); name.textContent = lineLabel(l);
+      const sub = document.createElement("small");
+      const p = unitPrice(l);
+      sub.textContent = p == null ? "Price to be confirmed" : `${l.kind === "random" ? "About " : ""}${formatPeso(p)}${l.kind === "special" ? "" : " each"}`;
+      info.append(name, sub);
+      row.append(info);
+      if (l.kind !== "special") {
+        const st = document.createElement("div");
+        st.className = "stepper";
+        st.innerHTML = `<button type="button" data-act="dec" aria-label="Fewer">${ICON("minus_")}</button><span>${l.qty}</span><button type="button" data-act="inc" aria-label="More">${ICON("plus_")}</button>`;
+        st.querySelector('[data-act="inc"]').disabled = (l.kind === "std" ? freeNumber(l.number) : freeType(l.type)) <= 0;
+        row.append(st);
+      }
+      const rm = document.createElement("button");
+      rm.type = "button"; rm.className = "rm"; rm.dataset.act = "rm"; rm.textContent = "Remove";
+      row.append(rm);
+      box.append(row);
+    }
+    $("listTotal").textContent = cart.length ? totalText(cart) : "";
+    $("listOrder").disabled = !cart.length;
+    $("listClear").classList.toggle("hidden", !cart.length);
+  }
+  function openList() { renderList(); $("listModal").classList.remove("hidden"); $("listPanel").scrollTop = 0; }
+  function closeList() { $("listModal").classList.add("hidden"); }
+  function removeLine(i) {
+    lastRemoved = { line: cart[i], index: i };
+    cart.splice(i, 1);
+    $("undoText").textContent = `Removed ${lineLabel(lastRemoved.line)}.`;
+    $("undoRow").classList.remove("hidden");
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => $("undoRow").classList.add("hidden"), 8000);
+    saveCart();
+    renderList();
+  }
+  $("listLines").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    const i = cart.findIndex((l) => l.key === btn.closest(".list-line").dataset.key);
+    if (i < 0) return;
+    const l = cart[i], act = btn.dataset.act;
+    if (act === "inc") { if ((l.kind === "std" ? freeNumber(l.number) : freeType(l.type)) > 0) l.qty++; }
+    else if (act === "dec") { if (l.qty > 1) l.qty--; else return removeLine(i); }
+    else return removeLine(i);
+    saveCart();
+    renderList();
+  });
+  $("undoBtn").addEventListener("click", () => {
+    if (!lastRemoved) return;
+    cart.splice(Math.min(lastRemoved.index, cart.length), 0, lastRemoved.line);
+    lastRemoved = null;
+    $("undoRow").classList.add("hidden");
+    saveCart();
+    renderList();
+  });
+  $("listBtn").addEventListener("click", openList);
+  $("listClose").addEventListener("click", closeList);
+  $("listBackdrop").addEventListener("click", closeList);
+  $("listClear").addEventListener("click", () => { cart = []; saveCart(); renderList(); });
+  $("listAddStd").addEventListener("click", () => { closeList(); showStandard(); });
+  $("listAddSp").addEventListener("click", () => { closeList(); showSpecial(); });
+  $("listOrder").addEventListener("click", () => { closeList(); openPreorder(); });
+  $("chooseStd").addEventListener("click", showStandard);
+  $("chooseSp").addEventListener("click", showSpecial);
+  $("modeStd").addEventListener("click", showStandard);
+  $("modeSp").addEventListener("click", showSpecial);
+  $("addedOther").addEventListener("click", () => { $("addedNote").classList.add("hidden"); if (state.mode === "special") showStandard(); else showSpecial(); });
+  $("addedView").addEventListener("click", () => { $("addedNote").classList.add("hidden"); openList(); });
 
   /* ---------- Stage ---------- */
   // The 12 angle slides are built once per tooth. While panning, only transform, opacity and a
@@ -883,9 +1304,9 @@
   const PIN_HINT = "Tap the map to drop a pin. The address fills in automatically.";
 
   function updatePreorderButton(tooth) {
-    const open = tooth.status === "available";
-    $("preorderButton").disabled = !open;
-    $("preorderLabel").textContent = open ? "Pre-order this tooth" : "Sold out";
+    const inList = cart.some((l) => l.key === `sp-${tooth.name}`);
+    $("preorderButton").disabled = tooth.status !== "available" || inList;
+    $("preorderLabel").textContent = tooth.status !== "available" ? "Sold out" : inList ? "In your list" : "Add to list";
   }
 
   function toLocalDate(date) {
@@ -899,13 +1320,14 @@
   }
 
   function openPreorder() {
-    const tooth = state.staged;
-    if (!tooth || tooth.status !== "available") return;
-    pre.tooth = tooth;
-    const info = TYPE_INFO[tooth.typeLetter];
-    $("preToothName").textContent = tooth.name;
-    $("preToothMeta").textContent = info ? info.label : (tooth.type || "");
-    $("prePrice").textContent = priceLabel(tooth);
+    if (!cart.length) return showToast("Your list is empty.");
+    pre.items = cart.map((l) => ({ ...l }));
+    const count = sumQty(pre.items), totals = listTotals(pre.items);
+    pre.label = "list";
+    pre.summary = `${count} ${count === 1 ? "tooth" : "teeth"}`;
+    $("preToothName").textContent = "Your list";
+    $("preToothMeta").textContent = pre.summary;
+    $("prePrice").textContent = `${totals.estimated ? "About " : ""}${formatPeso(totals.sum)}${totals.unknown ? " + TBC" : ""}`;
     $("preNotes").replaceChildren(...(CONFIG.preorderNotes || []).map((text) => {
       const li = document.createElement("li");
       li.textContent = text;
@@ -934,6 +1356,7 @@
   function closePreorder() {
     preModal.classList.add("hidden");
     releaseShot();
+    if (cart.length) openList();
   }
 
   /* Map and pin */
@@ -1073,24 +1496,24 @@
 
   /* Message */
   function buildMessage({ nick, place, when, orderId }) {
-    const t = pre.tooth;
-    const info = TYPE_INFO[t.typeLetter];
-    const price = t.price != null ? formatPeso(t.price) : "to be confirmed";
+    const items = pre.items, count = sumQty(items);
     const whenText = when.toLocaleString("en-PH", {
       weekday: "short", year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
     });
-    const lines = [
-      `RECTOoth PRE-ORDER ${orderId}`,
-      `Tooth: ${t.name} (${info ? info.label : t.type})`,
-      `Price: ${price}`,
-      `Nickname: ${nick}`,
-      `Meetup place: ${place}`
-    ];
+    const totalLine = totalText(items);
+    const lines = [`RECTOoth PRE-ORDER ${orderId}`, "Items:"];
+    items.forEach((l, i) => {
+      const p = unitPrice(l);
+      const price = p == null ? "price to be confirmed" : `${l.kind === "random" ? "about " : ""}${formatPeso(p)}${l.qty > 1 ? " each" : ""}`;
+      lines.push(`${i + 1}. ${l.qty} x ${lineLabel(l)} (${price})`);
+    });
+    if (items.some((l) => l.kind === "random")) lines.push("(Random numbers: the seller picks from what is in stock.)");
+    lines.push(totalLine, `Nickname: ${nick}`, `Meetup place: ${place}`);
     if (pre.pin) lines.push(`Map pin: https://www.google.com/maps?q=${pre.pin.lat.toFixed(6)},${pre.pin.lng.toFixed(6)}`);
     lines.push(`Pick-up offer: ${whenText}`);
     if (pre.pin) lines.push("(Map screenshot attached.)");
     if (CONFIG.includeFilipinoInMessage) {
-      lines.push("", `Kumusta po! Gusto kong mag-pre-order ng ${t.name} (${price}). Lugar ng meetup: ${place}. Petsa at oras: ${whenText}. Salamat po!`);
+      lines.push("", `Kumusta po! Gusto kong mag-pre-order ng ${count} na ngipin (${totalLine}). Lugar ng meetup: ${place}. Petsa at oras: ${whenText}. Salamat po!`);
     }
     return { text: lines.join("\n"), whenText };
   }
@@ -1253,7 +1676,7 @@
     $("preModalPanel").scrollTop = 0;
 
     if (hasPin) {
-      const snapshot = { lat: pre.pin.lat, lng: pre.pin.lng, place, orderId, toothName: pre.tooth.name, whenText };
+      const snapshot = { lat: pre.pin.lat, lng: pre.pin.lng, place, orderId, toothName: pre.summary, whenText };
       buildMapShot(snapshot).then((blob) => {
         if (pre.orderId !== orderId || preModal.classList.contains("hidden")) return;
         pre.shotUrl = URL.createObjectURL(blob);
@@ -1261,7 +1684,7 @@
         $("shotLoading").classList.add("hidden");
         const link = $("shotDownload");
         link.href = pre.shotUrl;
-        link.download = `RECTOoth-${orderId}-${pre.tooth.name}.png`;
+        link.download = `RECTOoth-${orderId}.png`;
         link.classList.remove("is-locked");
       }).catch((error) => {
         console.warn("Could not build the map image:", error);
@@ -1270,7 +1693,12 @@
     }
   }
 
-  $("preorderButton").addEventListener("click", openPreorder);
+  $("preorderButton").addEventListener("click", () => {
+    const t = state.staged;
+    if (!t || t.status !== "available") return;
+    addSpecial(t);
+    updatePreorderButton(t);
+  });
   $("preClose").addEventListener("click", closePreorder);
   $("preBackdrop").addEventListener("click", closePreorder);
   $("preDone").addEventListener("click", closePreorder);
@@ -1374,9 +1802,9 @@
       const manifest = JSON.parse(await manifestEntry.async("string"));
 
       if (!manifest || !Array.isArray(manifest.teeth)) throw new Error("manifest does not contain a teeth array");
-      if (Number(manifest.schema) > 1) {
+      if (Number(manifest.schema) > 2) {
         showToast(`Library schema ${manifest.schema} is newer than this site supports.`);
-      } else if (Number(manifest.schema) !== 1) {
+      } else if (![1, 2].includes(Number(manifest.schema))) {
         throw new Error(`unsupported library schema: ${manifest.schema}`);
       }
 
@@ -1386,9 +1814,10 @@
       state.zip = zip;
       state.prefix = prefix;
       state.manifest = manifest;
+      state.stdMap = new Map((manifest.standard || []).map((r) => [Number(r.number), { count: Number(r.count) || 0, price: r.price == null ? null : Number(r.price), type: r.type }]));
       setLoaderStatus("Setting out the specimens...");
-      renderHome();
-      if (state.activeType) openCatalog(state.activeType);
+      pruneCart();
+      refreshViews();
       hideLoader();
     } catch (error) {
       console.error(error);
@@ -1406,12 +1835,8 @@
     }
   }
 
-  $("typeGrid").addEventListener("click", (event) => {
-    const card = event.target.closest(".type-card");
-    if (card && state.manifest) openCatalog(card.dataset.type);
-  });
-  $("backHome").addEventListener("click", returnHome);
-  $("homeBrand").addEventListener("click", (event) => { event.preventDefault(); returnHome(); });
+  $("backHome").addEventListener("click", showSpecial);
+  $("homeBrand").addEventListener("click", (event) => { event.preventDefault(); showHome(); });
   $("closeStage").addEventListener("click", closeStage);
   $("stageBackdrop").addEventListener("click", closeStage);
   $("refreshButton").addEventListener("click", loadLibrary);
@@ -1425,6 +1850,10 @@
   document.addEventListener("keydown", (event) => {
     if (!$("preorderModal").classList.contains("hidden")) {
       if (event.key === "Escape") closePreorder();
+      return;
+    }
+    if (!$("listModal").classList.contains("hidden")) {
+      if (event.key === "Escape") closeList();
       return;
     }
     if (stage.classList.contains("hidden")) return;
