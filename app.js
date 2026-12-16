@@ -465,40 +465,59 @@
   const QUADRANT = { 1: "Upper right", 2: "Upper left", 3: "Lower left", 4: "Lower right" };
   const IN_DEMAND = new Set([11, 12, 21, 22, 14, 15, 24, 25, 34, 35, 44, 45, 16, 26, 36, 46]);
   const CATEGORIES = [
-    { id: "carious", title: "Carious (decayed)", blurb: "Decay to find, excavate and restore.", types: ["i", "c", "p", "m"] },
-    { id: "restored", title: "Restored (fillings)", blurb: "Existing fillings to remove or replace.", types: ["i", "c", "p", "m"] },
-    { id: "rct", title: "Root-canal treated", blurb: "Already treated, for retreatment practice.", types: ["i", "c", "p", "m"] },
-    { id: "canals", title: "Extra canals or roots", blurb: "More canals or roots than usual.", types: ["i", "p", "m"] },
-    { id: "curved", title: "Curved or hooked roots", blurb: "Challenging root shapes.", types: ["i", "c", "p", "m"] },
-    { id: "fused", title: "Fused roots", blurb: "Roots joined into one mass.", types: ["m"] },
-    { id: "impacted", title: "Impacted", blurb: "Teeth that never fully erupted.", types: ["c", "m"] },
-    { id: "fractured", title: "Fractured or cracked", blurb: "Crown or root fractures.", types: ["i", "c", "p", "m"] },
-    { id: "worn", title: "Worn crowns", blurb: "Attrition, abrasion or erosion.", types: ["i", "c", "p", "m"] },
-    { id: "calculus", title: "Calculus or exposed roots", blurb: "For scaling and root planing practice.", types: ["i", "c", "p", "m"] },
-    { id: "primary", title: "Primary (baby) teeth", blurb: "For pediatric dentistry practice.", types: ["i", "c", "m"] },
-    { id: "anomaly", title: "Developmental anomalies", blurb: "Unusual shapes and structure.", types: ["i", "c", "p", "m"] },
-    { id: "other", title: "Other", blurb: "Anything else of interest.", types: ["i", "c", "p", "m"] }
+    { id: "class1", title: "Decay in chewing pits", term: "Class I caries", blurb: "Decay only in the pits and grooves on top of a back tooth. The sides between teeth are untouched.", types: ["p", "m"] },
+    { id: "class2", title: "Decay between back teeth", term: "Class II caries", blurb: "Decay on the side surface of a back tooth, where it touches its neighbor.", types: ["p", "m"] },
+    { id: "class34", title: "Decay between front teeth", term: "Class III and IV caries", blurb: "Decay on the side of a front tooth. Class III keeps the sharp corner. Class IV has lost it.", types: ["i", "c"] },
+    { id: "class5", title: "Decay or wear at the gumline", term: "Class V caries, cervical abrasion", blurb: "Soft dark decay, or a hard smooth notch from brushing, near the gum.", types: ["i", "c", "p", "m"] },
+    { id: "calculus", title: "Heavy tartar", term: "Calculus", blurb: "Hard yellow-tan buildup above the gum, or dark buildup on the root.", types: ["i", "c", "p", "m"] },
+    { id: "dilacerated", title: "Sharply bent root", term: "Dilacerated root", blurb: "The root has an abrupt, sharp bend.", types: ["i", "c", "p", "m"] },
+    { id: "extra-root", title: "Extra root", term: "Supernumerary root", blurb: "A third root on a lower molar. Lower molars normally have two.", types: ["m"] },
+    { id: "fused-root", title: "Roots joined into one cone", term: "Fused or conical root", blurb: "No split between the roots. They merge into a single cone.", types: ["p", "m"] },
+    { id: "carabelli", title: "Extra bump on an upper molar", term: "Cusp of Carabelli", blurb: "A fifth bump on the inner-front side of an upper molar.", types: ["m"] },
+    { id: "talon", title: "Extra spur or bump", term: "Talon cusp, dens evaginatus", blurb: "A spur on the inner side of a front tooth, or a small bump on top of a premolar.", types: ["i", "c", "p"] },
+    { id: "peg", title: "Small cone-shaped tooth", term: "Peg-shaped tooth, microdont", blurb: "A small pointed crown, usually an upper side front tooth.", types: ["i"] },
+    { id: "macrodont", title: "Oversized tooth", term: "Macrodont", blurb: "A tooth much bigger than normal for its type.", types: ["i", "c", "p", "m"] },
+    { id: "fusion", title: "Two teeth joined, or one split tooth", term: "Fusion and gemination", blurb: "Fusion usually has 2 roots or canals. Gemination usually has 1 root and a notched crown.", types: ["i", "c", "p", "m"] },
+    { id: "concrescence", title: "Two teeth stuck at the roots", term: "Concrescence", blurb: "Two separate teeth joined only by the root covering (cementum).", types: ["p", "m"] },
+    { id: "pearl", title: "Small white bump on the root", term: "Enamel pearl", blurb: "A round white nodule where the roots split, or on the root.", types: ["p", "m"] },
+    { id: "hypercementosis", title: "Bulb-shaped root tip", term: "Hypercementosis", blurb: "Extra root covering makes the tip look thick and bulb-like.", types: ["i", "c", "p", "m"] },
+    { id: "hypoplasia", title: "Pitted or stained enamel", term: "Hypoplasia and fluorosis", blurb: "Pits and grooves, or white-brown mottling on the surface.", types: ["i", "c", "p", "m"] },
+    { id: "wear", title: "Worn tooth surfaces", term: "Attrition, abrasion, erosion", blurb: "Flat from tooth contact, a notch from brushing, or smooth cups from acid.", types: ["i", "c", "p", "m"] },
+    { id: "restored", title: "Existing filling or crown", term: "Previously restored", blurb: "Silver (amalgam) or tooth-colored filling, or a crown with a post.", types: ["i", "c", "p", "m"] },
+    { id: "bgrade", title: "Minor flaws, practice grade", term: "B-grade teeth", blurb: "A small chip, minor crack or slightly curved root. Good for practice.", types: ["i", "c", "p", "m"] }
   ];
-  const TOOTH_PATH = "M8 12C8 7 11 4 15 4C18 4 20 6 24 6C28 6 30 4 33 4C37 4 40 7 40 12C40 18 39 23 37.5 27C36.5 30 36 34 35.5 39L34.5 50C34.3 53 32.5 55 30 55C27.5 55 26.3 53.5 26 51L25 40C24.8 38.5 23.2 38.5 23 40L22 51C21.7 53.5 20.5 55 18 55C15.5 55 13.7 53 13.5 50L12.5 39C12 34 11.5 30 10.5 27C9 23 8 18 8 12Z";
+  const MOLAR_PATH = "M8 12C8 7 11 4 15 4C18 4 20 6 24 6C28 6 30 4 33 4C37 4 40 7 40 12C40 18 39 23 37.5 27C36.5 30 36 34 35.5 39L34.5 50C34.3 53 32.5 55 30 55C27.5 55 26.3 53.5 26 51L25 40C24.8 38.5 23.2 38.5 23 40L22 51C21.7 53.5 20.5 55 18 55C15.5 55 13.7 53 13.5 50L12.5 39C12 34 11.5 30 10.5 27C9 23 8 18 8 12Z";
+  const INCISOR_PATH = "M13 8C13 5 15 4 18 4H30C33 4 35 5 35 8C35 14 34 20 32.5 26C31.5 30 31 36 30 42L29 52C28.7 55 26.5 56 24 56C21.5 56 19.3 55 19 52L18 42C17 36 16.5 30 15.5 26C14 20 13 14 13 8Z";
   const ICON = (name) => `<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
 
   function categoryArt(id) {
-    const outline = 'fill="#f8f3e6" stroke="#cdb987" stroke-width="1.6" stroke-linejoin="round"';
-    const base = `<path d="${TOOTH_PATH}" ${outline}/>`;
-    const line = (d, w = 2.4) => `<path d="${d}" stroke="#b5655a" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
-    let body = base;
-    if (id === "carious") body += '<circle cx="24" cy="16" r="5.2" fill="#6b4a3a"/><circle cx="32" cy="22" r="2.6" fill="#6b4a3a"/>';
-    else if (id === "restored") body += '<rect x="17" y="9" width="14" height="10" rx="3" fill="#b9bdc2" stroke="#8f959b" stroke-width="1.2"/>';
-    else if (id === "rct") body += line("M18 33V51M30 33V51", 2.6);
-    else if (id === "canals") body += line("M16 33V50M20.5 33V50M28 33V50M32.5 33V50", 1.8);
-    else if (id === "curved") body += line("M18 31C13 38 22 43 16 52M30 31C25 38 34 43 29 52", 2.2);
-    else if (id === "fused") body += `<path d="M21.5 38H26.5V53H21.5Z" fill="#f8f3e6"/><path d="M21.5 53C23 54.5 25 54.5 26.5 53" fill="none" stroke="#cdb987" stroke-width="1.6"/>`;
-    else if (id === "impacted") body = `<g transform="translate(4.8 6) scale(.8) rotate(70 24 30)">${base}</g><path d="M2 14H46" stroke="#b5655a" stroke-width="1.8" stroke-dasharray="3 3"/>`;
-    else if (id === "fractured") body += '<path d="M20 6L25 14L21 21L27 28L23 35" stroke="#6b4a3a" stroke-width="1.8" fill="none" stroke-linejoin="round"/>';
-    else if (id === "worn") body = `<defs><clipPath id="catClipWorn"><rect x="0" y="10" width="48" height="52"/></clipPath></defs><g clip-path="url(#catClipWorn)">${base}</g><path d="M8.5 10H39.5" stroke="#cdb987" stroke-width="1.6"/>`;
-    else if (id === "calculus") body += '<g fill="#b79a6b"><circle cx="10.5" cy="30" r="2.4"/><circle cx="13.5" cy="35" r="2"/><circle cx="37.5" cy="30" r="2.4"/><circle cx="34.5" cy="35" r="2"/><circle cx="24" cy="33" r="1.6"/></g>';
-    else if (id === "primary") body = `<g transform="translate(6 10) scale(.75)">${base}</g>`;
-    else if (id === "anomaly") body += `<path d="M21 6C21 -1 27 -1 27 6Z" ${outline}/><circle cx="24" cy="2.6" r="1.5" fill="#b5655a"/>`;
+    const DARK = "#6b4a3a", ACC = "#b5655a", GOLD = "#e4c77b";
+    const shape = (d) => `<path d="${d}" fill="#f8f3e6" stroke="#cdb987" stroke-width="1.6" stroke-linejoin="round"/>`;
+    const ring = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${ACC}" stroke-width="1.6" stroke-dasharray="3 2.4"/>`;
+    const molar = shape(MOLAR_PATH), incisor = shape(INCISOR_PATH);
+    const art = {
+      class1: () => molar + `<circle cx="22" cy="12" r="3.6" fill="${DARK}"/><circle cx="30" cy="15" r="2.2" fill="${DARK}"/>` + ring(25, 13, 12, 8),
+      class2: () => molar + `<ellipse cx="38" cy="20" rx="2.6" ry="5.4" fill="${DARK}"/>` + ring(37, 20, 6, 9),
+      class34: () => incisor + `<ellipse cx="33.4" cy="19" rx="2.2" ry="4" fill="${DARK}"/>` + ring(32.5, 19, 6.5, 8),
+      class5: () => molar + `<path d="M10 28C16 33 32 33 38 28" stroke="${DARK}" stroke-width="3.2" fill="none" stroke-linecap="round"/>` + ring(24, 30, 17, 6.5),
+      calculus: () => molar + `<path d="M9.5 27C15 35 33 35 38.5 27L37.5 35C32 41 16 41 10.5 35Z" fill="#c9a24b"/>` + ring(24, 33, 18, 9),
+      dilacerated: () => `<defs><clipPath id="clipDil"><rect x="0" y="0" width="48" height="31"/></clipPath></defs><g clip-path="url(#clipDil)">${incisor}</g>` + shape("M18 30L32 30L31 44C30 47 36 49 44 51L43 55C34 55 24 54 22 45Z") + ring(36, 51, 9, 5),
+      "extra-root": () => molar + `<path d="M22 40L26 40L25.6 53C25.4 55 22.6 55 22.4 53Z" fill="${GOLD}" stroke="#cdb987" stroke-width="1.2"/>` + ring(24, 48, 4.8, 8),
+      "fused-root": () => molar + `<path d="M21 38H27V53H21Z" fill="#f8f3e6"/><path d="M14 33C18 40 22 47 24 54C26 47 30 40 34 33Z" fill="${GOLD}" opacity=".85"/>` + ring(24, 44, 9, 11),
+      carabelli: () => molar + `<circle cx="12.5" cy="12" r="4.2" fill="${GOLD}" stroke="#cdb987" stroke-width="1.2"/>` + ring(12.5, 12, 7, 7),
+      talon: () => incisor + `<path d="M13.5 16C8 18 8 27 14 29Z" fill="${GOLD}" stroke="#cdb987" stroke-width="1.2"/>` + ring(10.5, 22, 6, 9),
+      peg: () => `<path d="M10 8V52M38 8V52" stroke="#d8d2c2" stroke-width="1.5"/>` + shape("M24 14C28 18 29 28 28 36C27.5 40 26.5 46 25.5 52C25 54 23 54 22.5 52C21.5 46 20.5 40 20 36C19 28 20 18 24 14Z") + ring(24, 28, 8, 15),
+      macrodont: () => `<g transform="translate(0 26) scale(.36)">${molar}</g><g transform="translate(16.5 3) scale(.66)">${molar}</g>` + ring(32, 29, 17, 27),
+      fusion: () => `<g transform="translate(-6 0)">${incisor}</g><g transform="translate(6 0)">${incisor}</g>` + ring(24, 20, 7, 17),
+      concrescence: () => `<g transform="translate(0 8) scale(.62)">${molar}</g><g transform="translate(18 8) scale(.62)">${molar}</g><ellipse cx="24" cy="44" rx="4" ry="6" fill="${GOLD}"/>` + ring(24, 44, 7, 9),
+      pearl: () => molar + `<circle cx="24" cy="38" r="3.4" fill="#fff8dc" stroke="#cdb987" stroke-width="1.2"/>` + ring(24, 38, 6.5, 6.5),
+      hypercementosis: () => incisor + `<ellipse cx="24" cy="51" rx="8" ry="6" fill="${GOLD}" stroke="#cdb987" stroke-width="1.2"/>` + ring(24, 51, 11, 8),
+      hypoplasia: () => molar + `<g fill="${DARK}"><circle cx="16" cy="12" r="1.6"/><circle cx="24" cy="15" r="1.6"/><circle cx="31" cy="11" r="1.6"/></g><path d="M12 20H36" stroke="${DARK}" stroke-width="1.4" stroke-dasharray="2 2"/><circle cx="30" cy="24" r="3" fill="#fff"/><circle cx="19" cy="25" r="2.2" fill="#c9a06b" opacity=".7"/>` + ring(24, 18, 14, 10),
+      wear: () => `<defs><clipPath id="clipWear"><rect x="0" y="9" width="48" height="52"/></clipPath></defs><g clip-path="url(#clipWear)">${molar}</g><path d="M8.5 9H39.5" stroke="#cdb987" stroke-width="1.6"/><path d="M9 27L14 29L9.5 31Z" fill="${DARK}"/>` + ring(24, 9, 15, 3.5),
+      restored: () => molar + `<rect x="16" y="8" width="16" height="10" rx="3" fill="#b9bdc2" stroke="#8f959b" stroke-width="1.2"/>` + ring(24, 13, 12, 8),
+      bgrade: () => molar + `<path d="M33 4C37 4 40 7 40 12L35 9Z" fill="#e8e5de"/><path d="M20 6L24 14L21 20" stroke="${DARK}" stroke-width="1.5" fill="none" stroke-linejoin="round"/>` + ring(36, 8, 6, 6)
+    };
+    const body = art[id] ? art[id]() : molar;
     return `<svg viewBox="0 -4 48 62" width="56" height="68" aria-hidden="true" focusable="false">${body}</svg>`;
   }
 
@@ -602,7 +621,7 @@
   function addSpecial(tooth) {
     const key = `sp-${tooth.name}`;
     if (cart.some((l) => l.key === key)) return showToast("That tooth is already in your list.");
-    cart.push({ key, kind: "special", name: tooth.name, type: tooth.typeLetter, category: tooth.category || "other", categoryTitle: tooth.categoryTitle, qty: 1 });
+    cart.push({ key, kind: "special", name: tooth.name, type: tooth.typeLetter, category: tooth.category, categoryTitle: (CATEGORIES.find((c) => c.id === tooth.category) || {}).title || tooth.categoryTitle, qty: 1 });
     saveCart();
     noteAdded(`Added ${tooth.name} to your list.`);
   }
@@ -629,7 +648,7 @@
   function renderHome() {
     const teeth = state.manifest.teeth || [];
     const stdAll = TYPES.reduce((s, t) => s + typeStock(t), 0);
-    const spAvail = teeth.filter((t) => t.status === "available").length;
+    const spAvail = teeth.filter((t) => t.status === "available" && CATEGORIES.some((c) => c.id === t.category)).length;
     $("totalCount").textContent = `${stdAll + spAvail} available`;
     $("stdStock").textContent = `${stdAll} in stock`;
     $("spStock").textContent = `${spAvail} in stock`;
@@ -774,7 +793,7 @@
   });
 
   /* special cases */
-  const catOf = (t) => t.category || "other";
+  const catOf = (t) => t.category;
   function renderCategories() {
     const teeth = state.manifest.teeth || [];
     $("catGrid").replaceChildren(...CATEGORIES.map((c) => {
@@ -784,7 +803,7 @@
       b.className = "cat-card" + (n ? "" : " out");
       b.innerHTML = categoryArt(c.id);
       const title = document.createElement("strong"); title.textContent = c.title;
-      const blurb = document.createElement("span"); blurb.textContent = c.blurb;
+      const blurb = document.createElement("span"); blurb.textContent = `${c.term}. ${c.blurb}`;
       const stock = document.createElement("span"); stock.className = "cat-stock"; stock.textContent = n ? `${n} in stock` : "None in stock now";
       b.append(title, blurb, stock);
       b.addEventListener("click", () => openCategory(c.id));
@@ -813,7 +832,7 @@
     const main = filtered.filter((t) => t.status === "available" || t.status === "marked_sold").sort((a, b) => a.number - b.number);
     const sold = filtered.filter((t) => t.status === "sold_copy").sort((a, b) => a.number - b.number || (a.romanIndex || 0) - (b.romanIndex || 0));
     $("catalogTitle").textContent = cat.title;
-    $("catalogSubtitle").textContent = `${main.filter((t) => t.status === "available").length} available specimens`;
+    $("catalogSubtitle").textContent = `${cat.term}. ${main.filter((t) => t.status === "available").length} available specimens`;
     $("catalogTotal").textContent = `${main.length} ${main.length === 1 ? "piece" : "pieces"}`;
     $("toothGrid").replaceChildren(...main.map(makeToothCard));
     $("emptyState").classList.toggle("hidden", main.length !== 0);
