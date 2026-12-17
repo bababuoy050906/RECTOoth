@@ -1,6 +1,7 @@
 /* RECTOoth — Library.zip-driven static catalogue */
 (() => {
   "use strict";
+  window.__rectoothStarted = true;   // tells the page watchdog that this script is running
 
   const LIBRARY_ZIP = "Library.zip";
 
@@ -1802,9 +1803,18 @@
     state.loading = true;
     if (!state.manifest) { showLoader(); setLoaderStatus("Starting up..."); }
     $("totalCount").textContent = "Loading library…";
+    // Until the first bytes arrive, show the seconds passing so the screen never looks frozen.
+    let gotBytes = false;
+    const startedAt = performance.now();
+    const ticker = setInterval(() => {
+      if (gotBytes) return;
+      const secs = Math.round((performance.now() - startedAt) / 1000);
+      setLoaderStatus(secs < 20 ? `Connecting to the library... ${secs} s` : `Still connecting... ${secs} s. This can take a while on a slow connection.`);
+    }, 1000);
     try {
       if (!window.JSZip) throw new Error("JSZip has not loaded");
       const buffer = await downloadZip((received, total) => {
+        gotBytes = true;
         $("totalCount").textContent = progressText(received, total);
         setLoaderStatus(progressText(received, total));
       });
@@ -1850,6 +1860,7 @@
         $("typeGrid").querySelectorAll(".type-count").forEach(el => { el.textContent = "Library unavailable"; });
       }
     } finally {
+      clearInterval(ticker);
       state.loading = false;
     }
   }
