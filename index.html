@@ -9,17 +9,36 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261209">
+  <link rel="stylesheet" href="styles.css?v=20261210">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <!-- heic2any converts HEIC images in browsers that cannot display them natively. -->
+  <script>
+    /* If the site script cannot load or start, say so on the loading screen instead of staying on "Starting up". */
+    (function () {
+      var done = false;
+      function fail(text) {
+        if (done || window.__rectoothStarted) return;
+        done = true;
+        var message = document.getElementById("loaderMessage"), status = document.getElementById("loaderStatus");
+        if (message) message.textContent = "The site could not start.";
+        if (status) { status.textContent = text; status.style.color = "#8a4a42"; status.style.textTransform = "none"; status.style.letterSpacing = "0"; }
+      }
+      window.addEventListener("error", function (e) {
+        var t = e.target;
+        if (t && t.tagName === "SCRIPT") fail("Could not load " + String(t.src || "a script").split("/").pop().split("?")[0] + ". If you own this site, check that the file is uploaded next to index.html.");
+        else fail("Script error: " + (e.message || "unknown"));
+      }, true);
+      setTimeout(function () { fail("The site script did not start. If you own this site, check that appV3.js is uploaded next to index.html."); }, 8000);
+    })();
+  </script>
   <script defer src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
   <!-- JSZip reads Library.zip in the browser. -->
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <!-- Leaflet draws the optional meetup map (OpenStreetMap tiles). -->
   <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <!-- Your settings, including the Messenger link. -->
-  <script defer src="config.js?v=20261209"></script>
-  <script defer src="appV2.js?v=20261209"></script>
+  <script defer src="config.js?v=20261210"></script>
+  <script defer src="appV3.js?v=20261210"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
