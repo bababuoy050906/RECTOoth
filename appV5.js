@@ -577,6 +577,7 @@
     const n = sumQty(cart);
     $("listCount").textContent = String(n);
     $("listBtn").classList.toggle("has-items", n > 0);
+    updateChart();
   }
 
   function pruneCart() {
@@ -641,6 +642,8 @@
     state.activeType = name === "category" ? state.cat : null;
     updateAddBar();
     window.scrollTo(0, 0);
+    updateChart();
+    if (chart.open) positionChart();
   }
   function showHome() { state.mode = "home"; showView("home"); }
   function showStandard() { state.mode = "std"; state.stdType = null; state.stdSel = null; state.bulk = false; renderStandard(); showView("std"); }
@@ -704,6 +707,7 @@
   }
 
   function updateAddBar() {
+    updateChart();
     const show = state.mode === "std" && !!state.stdType && !state.bulk;
     $("addBar").classList.toggle("hidden", !show);
     document.body.classList.toggle("has-addbar", show);
@@ -887,11 +891,12 @@
       row.append(rm);
       box.append(row);
     }
+    $("listChart").innerHTML = cart.length ? chartSVG(chartContext(true)) : "";
     $("listTotal").textContent = cart.length ? totalText(cart) : "";
     $("listOrder").disabled = !cart.length;
     $("listClear").classList.toggle("hidden", !cart.length);
   }
-  function openList() { renderList(); $("listModal").classList.remove("hidden"); $("listPanel").scrollTop = 0; }
+  function openList() { closeChart(); renderList(); $("listModal").classList.remove("hidden"); $("listPanel").scrollTop = 0; }
   function closeList() { $("listModal").classList.add("hidden"); }
   function removeLine(i) {
     lastRemoved = { line: cart[i], index: i };
@@ -936,6 +941,145 @@
   $("modeSp").addEventListener("click", showSpecial);
   $("addedOther").addEventListener("click", () => { $("addedNote").classList.add("hidden"); if (state.mode === "special") showStandard(); else showSpecial(); });
   $("addedView").addEventListener("click", () => { $("addedNote").classList.add("hidden"); openList(); });
+
+  /* ---------- Tooth number chart (FDI) ---------- */
+  const TOOTH_NAMES = ["", "Central incisor", "Lateral incisor", "Canine", "First premolar", "Second premolar", "First molar", "Second molar", "Third molar (wisdom tooth)"];
+  const UPPER_ROW = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
+  const LOWER_ROW = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
+  const TOOTH_SIZE = { i: [16, 25], c: [17, 28], p: [18, 23], m: [27, 25] };   // [along the arch, across the arch]
+  const CHART_W = 420, CHART_H = 356;
+  /* chart layout begin */
+  const chartLayout = (() => {
+    const rx = 168, ry = 122, cx = CHART_W / 2, gap = 26, pad = 34;
+    const upperCy = pad + ry + 14, lowerCy = upperCy + gap, teeth = [];
+    for (const [row, upper] of [[UPPER_ROW, true], [LOWER_ROW, false]]) {
+      const cy = upper ? upperCy : lowerCy, pts = [];
+      let len = 0, prev = null;
+      for (let k = 0; k <= 600; k++) {
+        const t = Math.PI - (Math.PI * k) / 600;
+        const x = cx + rx * Math.cos(t), y = upper ? cy - ry * Math.sin(t) : cy + ry * Math.sin(t);
+        if (prev) len += Math.hypot(x - prev.x, y - prev.y);
+        pts.push({ x, y, s: len, t });
+        prev = { x, y };
+      }
+      const widths = row.map((n) => TOOTH_SIZE[typeOf(n)][0] + 3);
+      let s = (len - widths.reduce((a, b) => a + b, 0)) / 2;
+      row.forEach((n, i) => {
+        const mid = s + widths[i] / 2;
+        s += widths[i];
+        let k = pts.findIndex((p) => p.s >= mid);
+        if (k < 1) k = 1;
+        const a = pts[k - 1], b = pts[k], f = (mid - a.s) / ((b.s - a.s) || 1);
+        const tt = a.t + (b.t - a.t) * f;
+        let ox = Math.cos(tt) / rx, oy = (upper ? -Math.sin(tt) : Math.sin(tt)) / ry;
+        const ol = Math.hypot(ox, oy) || 1;
+        const type = typeOf(n);
+        teeth.push({ n, type, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, ang: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI,
+                     ox: ox / ol, oy: oy / ol, w: TOOTH_SIZE[type][0], h: TOOTH_SIZE[type][1] });
+      });
+    }
+    return { teeth, cx, upperCy, lowerCy };
+  })();
+  /* chart layout end */
+
+  const chart = { open: false, full: false };
+  const toothLabel = (n) => `${TOOTH_NAMES[n % 10]}, ${QUADRANT[Math.floor(n / 10)].toLowerCase()}`;
+
+  // What the chart should emphasise, based on where the visitor is.
+  function chartContext(forList) {
+    const ctx = { hot: new Set(), warm: new Set(), qty: new Map(), types: { i: 0, c: 0, p: 0, m: 0 }, note: "" };
+    const typeNumbers = (letters) => letters.flatMap((t) => FDI_NUMBERS[t]);
+    for (const l of cart) {
+      if (l.kind === "std") ctx.qty.set(l.number, (ctx.qty.get(l.number) || 0) + l.qty);
+      ctx.types[l.type] += l.qty;
+    }
+    if (forList) {
+      for (const l of cart) { if (l.kind === "std") ctx.hot.add(l.number); else typeNumbers([l.type]).forEach((n) => ctx.warm.add(n)); }
+      for (const n of ctx.hot) ctx.warm.delete(n);
+      return ctx;
+    }
+    let types = [], number = null;
+    if (state.mode === "std" && state.stdType) { types = [state.stdType]; if (typeof state.stdSel === "number") number = state.stdSel; }
+    else if (state.mode === "special" && state.cat) {
+      const cat = CATEGORIES.find((c) => c.id === state.cat);
+      types = state.catType && state.catType !== "all" ? [state.catType] : (cat ? cat.types : []);
+    }
+    if (!stage.classList.contains("hidden") && state.staged) types = [state.staged.typeLetter];
+    typeNumbers(types).forEach((n) => ctx.warm.add(n));
+    if (number != null) { ctx.hot.add(number); ctx.warm.delete(number); }
+    if (number != null) ctx.note = `FDI ${number}: ${toothLabel(number)}.`;
+    else if (types.length) ctx.note = `Highlighted: ${types.map((t) => TYPE_INFO[t].plural.toLowerCase()).join(", ")}.`;
+    else ctx.note = "Each tooth has a two-digit FDI number. Tap the arrows below to see how it works.";
+    return ctx;
+  }
+
+  function chartSVG(ctx) {
+    const focus = ctx.hot.size + ctx.warm.size > 0;
+    let g = "";
+    for (const t of chartLayout.teeth) {
+      const cls = ctx.hot.has(t.n) ? "hot" : ctx.warm.has(t.n) ? "warm" : focus ? "dim" : "";
+      const q = ctx.qty.get(t.n) || 0, rx = t.type === "c" ? t.w / 2.3 : t.type === "m" ? 7 : 5;
+      g += `<g class="tt ${cls}" transform="translate(${t.x.toFixed(1)} ${t.y.toFixed(1)})"><g transform="rotate(${t.ang.toFixed(1)})">` +
+        `<rect x="${-t.w / 2}" y="${-t.h / 2}" width="${t.w}" height="${t.h}" rx="${rx}" fill="#f8f3e6" stroke="#cdb987" stroke-width="1.4"/></g>` +
+        `<text y="3.3" text-anchor="middle" font-size="${t.type === "m" ? 9.5 : 8.5}" font-weight="700" fill="#4a463c">${t.n}</text>`;
+      if (q > 0) g += `<g transform="translate(${(t.ox * (t.h / 2 + 7)).toFixed(1)} ${(t.oy * (t.h / 2 + 7)).toFixed(1)})"><circle r="6.8" fill="#a85a4f"/><text y="3.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">${q}</text></g>`;
+      g += "</g>";
+    }
+    const { cx, upperCy, lowerCy } = chartLayout;
+    const label = (x, y, text, anchor) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="10" fill="#8d887a">${text}</text>`;
+    g += label(8, upperCy + 22, "Patient's right", "start") + label(CHART_W - 8, upperCy + 22, "Patient's left", "end") +
+         label(cx, upperCy - 52, "Upper", "middle") + label(cx, lowerCy + 60, "Lower", "middle");
+    return `<svg viewBox="0 0 ${CHART_W} ${CHART_H}" width="100%" role="img" aria-label="Tooth number chart, upper and lower teeth">${g}</svg>`;
+  }
+
+  function positionChart() {
+    const panel = $("chartPanel");
+    if (chart.full) { panel.style.top = ""; panel.style.maxHeight = ""; return; }
+    const bar = $("modeBar").classList.contains("hidden") ? null : $("modeBar");
+    const top = Math.max(document.querySelector(".topbar").getBoundingClientRect().bottom, bar ? bar.getBoundingClientRect().bottom : 0) + 8;
+    panel.style.top = `${Math.round(top)}px`;
+    panel.style.maxHeight = `calc(100dvh - ${Math.round(top) + 12}px)`;
+  }
+
+  function renderChart() {
+    const ctx = chartContext(false);
+    $("chartSvg").innerHTML = chartSVG(ctx);
+    $("chartNote").textContent = ctx.note;
+    const total = sumQty(cart);
+    $("chartLegend").textContent = total
+      ? `In your list: ${TYPES.map((t) => `${TYPE_INFO[t].plural} ${ctx.types[t]}`).join(", ")}. Red numbers show how many of that tooth.`
+      : "Nothing in your list yet.";
+  }
+  const updateChart = () => { if (chart.open) renderChart(); };
+  function openChart() {
+    if (document.body.classList.contains("in-personal")) return;
+    chart.open = true;
+    $("chartLayer").classList.remove("hidden");
+    $("chartBtn").setAttribute("aria-expanded", "true");
+    positionChart();
+    renderChart();
+  }
+  function closeChart() {
+    chart.open = false; chart.full = false;
+    $("chartPanel").classList.remove("full");
+    $("chartLayer").classList.add("hidden");
+    $("chartBtn").setAttribute("aria-expanded", "false");
+    setChartFullIcon();
+  }
+  function setChartFullIcon() {
+    $("chartFull").innerHTML = ICON(chart.full ? "shrink" : "expand");
+    $("chartFull").setAttribute("aria-label", chart.full ? "Exit full screen" : "Full screen");
+  }
+  $("chartBtn").addEventListener("click", () => (chart.open ? closeChart() : openChart()));
+  $("chartClose").addEventListener("click", closeChart);
+  $("chartFull").addEventListener("click", () => {
+    chart.full = !chart.full;
+    $("chartPanel").classList.toggle("full", chart.full);
+    $("chartKey").open = chart.full;
+    setChartFullIcon();
+    positionChart();
+  });
+  window.addEventListener("resize", () => { if (chart.open) positionChart(); });
 
   /* ---------- Stage ---------- */
   // The 12 angle slides are built once per tooth. While panning, only transform, opacity and a
@@ -1278,6 +1422,7 @@
     if (tooth.thumbnail) loadImage(thumb, tooth.thumbnail, tooth.modified);
     else thumb.removeAttribute("src");
     stage.classList.remove("hidden");
+    updateChart();
     document.body.style.overflow = "hidden";
     view.mode = "idle";
     view.pos = 0;
@@ -1292,6 +1437,7 @@
     stage.classList.add("hidden");
     document.body.style.overflow = "";
     state.staged = null;
+    updateChart();
     view.mode = "idle";
     if (view.raf) { cancelAnimationFrame(view.raf); view.raf = 0; }
     if (state.activeType) catalogView.classList.remove("hidden");
@@ -1370,11 +1516,14 @@
     $("preForm").classList.remove("hidden");
     releaseShot();
     preModal.classList.remove("hidden");
+    closeChart();
+    document.body.classList.add("in-personal");
     $("preModalPanel").scrollTop = 0;
   }
 
   function closePreorder() {
     preModal.classList.add("hidden");
+    document.body.classList.remove("in-personal");
     releaseShot();
     if (cart.length) openList();
   }
@@ -1886,6 +2035,7 @@
       if (event.key === "Escape") closeList();
       return;
     }
+    if (chart.open && event.key === "Escape") { closeChart(); return; }
     if (stage.classList.contains("hidden")) return;
     if (event.key === "Escape") closeStage();
     if (event.key === "ArrowRight") moveCarousel(1);
