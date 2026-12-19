@@ -328,3 +328,45 @@ body.has-addbar .added-note { bottom: calc(96px + env(safe-area-inset-bottom)); 
 .list-actions .secondary-btn { margin-top: 0; padding: 12px 8px; font-size: 13px; }
 #listClear { margin-top: 12px; }
 @media (max-width: 560px) { .modes { top: 60px; padding: 8px 14px; } .add-bar .primary-btn { padding: 12px; font-size: 13px; } }
+
+
+/* ---------- Human touch: real type, fewer labels, flatter surfaces ---------- */
+html body, html body button, html body input, html body select, html body textarea { font-family: "Public Sans", system-ui, sans-serif !important; }
+html body h1, html body h2, html body h3, html body #stageName, html body .choice-card strong, html body .cat-card strong, html body .num-tile strong,
+html body .tooth-name, html body .stage-price, html body .list-total, html body .pre-summary strong, html body .pre-summary .pre-price, html body .step-head h3,
+html body .bulk-row strong, html body .add-info strong, html body .brand { font-family: "Newsreader", Georgia, serif !important; font-weight: 600 !important; letter-spacing: -.01em !important; }
+html body h1 { font-weight: 600 !important; letter-spacing: -.02em !important; }
+html body { background: #f1ede2 !important; }
+.ambient { display: none !important; }
+.hl { background: linear-gradient(transparent 58%, #f0d77aaa 58%); padding: 0 .08em; }
+.stage-kind { color: #7d796d; font: italic 400 15px "Newsreader", Georgia, serif; letter-spacing: 0; }
+.brand-mark { display: inline-grid; place-items: center; background: none !important; box-shadow: none !important; }
+
+/* glass and soft shadows become paper and thin lines */
+html body .topbar, html body .modes, html body .add-bar { background: #f1ede2 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; border-bottom: 1px solid #d8d2c2; }
+html body .add-bar { border-bottom: 0; border-top: 1px solid #d8d2c2; }
+html body .choice-card, html body .cat-card, html body .num-tile, html body .bulk-row, html body .tooth-card, html body .type-card, html body .list-line, html body .step, html body .info-box, html body .modal-panel {
+  background: #f8f5ec !important; border: 1px solid #d8d2c2 !important; box-shadow: none !important; border-radius: 10px !important; }
+html body .info-box { background: #f3e6e0 !important; border-color: #e2c9c0 !important; }
+html body .num-tile.selected { border: 2px solid var(--accent) !important; }
+html body .num-tile.random { background: #f4ecd2 !important; border-style: dashed !important; border-color: #b9a56a !important; }
+html body .btn-line, html body .chip, html body .mode-btn, html body .list-btn, html body .mini-btn, html body .secondary-btn, html body .primary-btn, html body .preorder-btn, html body .icon-button, html body .modal-close, html body .stepper button {
+  box-shadow: none !important; border-radius: 8px !important; border: 1px solid #cfc8b5 !important; }
+html body .primary-btn, html body .preorder-btn { background: #a85a4f !important; border-color: #a85a4f !important; color: #fff !important; }
+html body .mode-btn.on, html body .chip.on { background: #2b2e32 !important; color: #fff !important; border-color: #2b2e32 !important; }
+html body .field input, html body .pick-box, html body .stepper, html body .step textarea, html body .undo-row { box-shadow: none !important; border: 1px solid #d3cdbd !important; background: #fbf9f3 !important; border-radius: 8px !important; }
+html body .choice-card { border-radius: 4px !important; }
+
+/* labels: plain words instead of tiny spaced-out capitals */
+html body .req { text-transform: none !important; letter-spacing: 0 !important; background: none !important; padding: 0 !important; color: #a85a4f !important; font: italic 400 13px "Newsreader", Georgia, serif !important; }
+html body .status-pill, html body .sold-mark, html body .loader-status, html body .collection-count, html body .catalog-total, html body .viewer-label, html body .surface-indicator, html body .num-tile em, html body .field > span {
+  text-transform: none !important; letter-spacing: 0 !important; }
+html body .field > span { font-size: 13px !important; font-weight: 600 !important; color: #5f5b50 !important; }
+html body .num-tile em { background: none !important; padding: 0 !important; color: #a85a4f !important; font: italic 400 12px "Newsreader", Georgia, serif !important; }
+
+/* a hover that belongs to this site: a tooth for a cursor, and cards that settle like paper slips */
+@media (hover: hover) and (pointer: fine) {
+  .choice-card, .type-card, .cat-card, .tooth-card, .num-tile { cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='26'%20height='32'%20viewBox='0%200%2048%2060'%3E%3Cpath%20d='M8%2012C8%207%2011%204%2015%204C18%204%2020%206%2024%206C28%206%2030%204%2033%204C37%204%2040%207%2040%2012C40%2018%2039%2023%2037.5%2027C36.5%2030%2036%2034%2035.5%2039L34.5%2050C34.3%2053%2032.5%2055%2030%2055C27.5%2055%2026.3%2053.5%2026%2051L25%2040C24.8%2038.5%2023.2%2038.5%2023%2040L22%2051C21.7%2053.5%2020.5%2055%2018%2055C15.5%2055%2013.7%2053%2013.5%2050L12.5%2039C12%2034%2011.5%2030%2010.5%2027C9%2023%208%2018%208%2012Z'%20fill='%23f8f3e6'%20stroke='%237a6a3c'%20stroke-width='3'%20stroke-linejoin='round'/%3E%3C/svg%3E") 13 4, pointer; transition: transform .18s ease; }
+  .choice-card:hover, .type-card:hover, .cat-card:hover, .tooth-card:hover { transform: translateY(-3px) rotate(-.5deg) !important; }
+  .num-tile:hover:not(.out) { transform: translateY(-2px) rotate(.4deg); }
+}
