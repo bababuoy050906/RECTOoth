@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="stylesV3.css?v=20261212">
+  <link rel="stylesheet" href="stylesV4.css?v=20261219">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <!-- heic2any converts HEIC images in browsers that cannot display them natively. -->
   <script>
@@ -28,7 +28,7 @@
         if (t && t.tagName === "SCRIPT") fail("Could not load " + String(t.src || "a script").split("/").pop().split("?")[0] + ". If you own this site, check that the file is uploaded next to index.html.");
         else fail("Script error: " + (e.message || "unknown"));
       }, true);
-      setTimeout(function () { fail("The site script did not start. If you own this site, check that appV4.js is uploaded next to index.html."); }, 8000);
+      setTimeout(function () { fail("The site script did not start. If you own this site, check that appV5.js is uploaded next to index.html."); }, 8000);
     })();
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
@@ -37,8 +37,8 @@
   <!-- Leaflet draws the optional meetup map (OpenStreetMap tiles). -->
   <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <!-- Your settings, including the Messenger link. -->
-  <script defer src="config.js?v=20261211"></script>
-  <script defer src="appV4.js?v=20261211"></script>
+  <script defer src="config.js?v=20261219"></script>
+  <script defer src="appV5.js?v=20261219"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -58,6 +58,9 @@
       <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.4"/></symbol>
       <symbol id="i-plus_" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
       <symbol id="i-minus_" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-arches" viewBox="0 0 24 24"><path d="M4 11C4 4.5 20 4.5 20 11"/><path d="M4 13C4 19.5 20 19.5 20 13"/><path d="M8 7.6V9.4M12 6.6V8.4M16 7.6V9.4M8 14.6V16.4M12 15.6V17.4M16 14.6V16.4"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+      <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
       <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
       <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
     </defs>
@@ -87,6 +90,7 @@
       <span>RECTO<span class="brand-accent">oth</span></span>
     </a>
     <div class="topbar-right">
+      <button class="chart-btn" id="chartBtn" type="button" aria-label="Tooth number chart" aria-expanded="false"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-arches"/></svg><span>Chart</span></button>
       <span class="location-note">Sampaloc, Manila</span>
       <button class="list-btn" id="listBtn" type="button">Your list <span class="list-count" id="listCount">0</span></button>
       <button class="icon-button" id="refreshButton" type="button" aria-label="Refresh library" title="Refresh library">
@@ -228,6 +232,23 @@
     </div>
   </section>
 
+  <div class="chart-layer hidden" id="chartLayer">
+    <div class="chart-scrim"></div>
+    <aside class="chart-panel" id="chartPanel" role="dialog" aria-label="Tooth number chart">
+      <div class="chart-head">
+        <h2>Tooth chart</h2><span class="chart-sub">FDI numbers</span>
+        <button class="chart-tool" id="chartFull" type="button" aria-label="Full screen"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-expand"/></svg></button>
+        <button class="chart-tool" id="chartClose" type="button" aria-label="Close chart"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+      </div>
+      <p class="chart-note" id="chartNote"></p>
+      <div class="chart-svg" id="chartSvg"></div>
+      <p class="chart-legend" id="chartLegend"></p>
+      <details class="chart-key" id="chartKey">
+        <summary>How the numbers work</summary>
+        <p>Each tooth has two digits. The first digit is the quarter of the mouth: 1 upper right, 2 upper left, 3 lower left, 4 lower right. The second digit counts from the middle: 1 central incisor, 2 lateral incisor, 3 canine, 4 first premolar, 5 second premolar, 6 first molar, 7 second molar, 8 wisdom tooth. So 16 is the upper right first molar. Right and left are the patient's.</p>
+      </details>
+    </aside>
+  </div>
   <section class="modal hidden" id="listModal" role="dialog" aria-modal="true" aria-labelledby="listTitle">
     <div class="modal-backdrop" id="listBackdrop"></div>
     <div class="modal-panel" id="listPanel">
@@ -235,6 +256,7 @@
       <h2 id="listTitle">Ready to pre-order?</h2>
       <div class="list-lines" id="listLines"></div>
       <p class="undo-row hidden" id="undoRow"><span id="undoText"></span><button id="undoBtn" type="button">Undo</button></p>
+      <div class="list-chart" id="listChart"></div>
       <p class="list-total" id="listTotal"></p>
       <div class="list-actions">
         <button class="secondary-btn" id="listAddStd" type="button"><span>Add standard teeth</span></button>
