@@ -370,3 +370,9 @@ html body .num-tile em { background: none !important; padding: 0 !important; col
   .choice-card:hover, .type-card:hover, .cat-card:hover, .tooth-card:hover { transform: translateY(-3px) rotate(-.5deg) !important; }
   .num-tile:hover:not(.out) { transform: translateY(-2px) rotate(.4deg); }
 }
+
+
+/* Type cards: the same tooth outlines as the loading screen and the special-case cards */
+html body .type-art { width: 92px; height: 115px; top: 44px; filter: none; }
+html body .type-card .art-molar { width: 92px; height: 115px; top: 44px; }
+html body .type-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
