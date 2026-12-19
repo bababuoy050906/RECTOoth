@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#e9e7e2">
-  <meta name="description" content="RECTOoth — a visual tooth library for dental students in Manila.">
-  <title>RECTOoth — Tooth Library</title>
+  <meta name="description" content="Practice teeth for dental students around Recto and Mendiola in Manila. Browse, pick a tooth, and pre-order.">
+  <title>RECTOoth | Practice teeth near Recto</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261210">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="stylesV2.css?v=20261211">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <!-- heic2any converts HEIC images in browsers that cannot display them natively. -->
   <script>
@@ -28,7 +28,7 @@
         if (t && t.tagName === "SCRIPT") fail("Could not load " + String(t.src || "a script").split("/").pop().split("?")[0] + ". If you own this site, check that the file is uploaded next to index.html.");
         else fail("Script error: " + (e.message || "unknown"));
       }, true);
-      setTimeout(function () { fail("The site script did not start. If you own this site, check that appV3.js is uploaded next to index.html."); }, 8000);
+      setTimeout(function () { fail("The site script did not start. If you own this site, check that appV4.js is uploaded next to index.html."); }, 8000);
     })();
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
@@ -37,8 +37,8 @@
   <!-- Leaflet draws the optional meetup map (OpenStreetMap tiles). -->
   <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <!-- Your settings, including the Messenger link. -->
-  <script defer src="config.js?v=20261210"></script>
-  <script defer src="appV3.js?v=20261210"></script>
+  <script defer src="config.js?v=20261211"></script>
+  <script defer src="appV4.js?v=20261211"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -72,7 +72,6 @@
           <div class="slot s4"><div class="spin sp4"><svg class="tooth" viewBox="0 0 48 60" width="44" height="54" aria-hidden="true" focusable="false"><path d="M8 12C8 7 11 4 15 4C18 4 20 6 24 6C28 6 30 4 33 4C37 4 40 7 40 12C40 18 39 23 37.5 27C36.5 30 36 34 35.5 39L34.5 50C34.3 53 32.5 55 30 55C27.5 55 26.3 53.5 26 51L25 40C24.8 38.5 23.2 38.5 23 40L22 51C21.7 53.5 20.5 55 18 55C15.5 55 13.7 53 13.5 50L12.5 39C12 34 11.5 30 10.5 27C9 23 8 18 8 12Z" fill="#f8f3e6" stroke="#d3be86" stroke-width="2" stroke-linejoin="round"/><path d="M17 12C19 9 22 8.5 24 9" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/></svg></div></div>
         </div>
       </div>
-      <span class="micro-label">RECTOOTH</span>
       <p class="loader-message" id="loaderMessage">Good teeth take a moment. We are laying out every specimen so you can see each one from all sides.</p>
       <p class="loader-status" id="loaderStatus">Starting up...</p>
       <div class="loader-error hidden" id="loaderError">
@@ -81,16 +80,14 @@
       </div>
     </div>
   </div>
-    <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
 
   <header class="topbar">
     <a class="brand" href="#" id="homeBrand" aria-label="RECTOoth home">
-      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 60" width="22" height="27"><path d="M8 12C8 7 11 4 15 4C18 4 20 6 24 6C28 6 30 4 33 4C37 4 40 7 40 12C40 18 39 23 37.5 27C36.5 30 36 34 35.5 39L34.5 50C34.3 53 32.5 55 30 55C27.5 55 26.3 53.5 26 51L25 40C24.8 38.5 23.2 38.5 23 40L22 51C21.7 53.5 20.5 55 18 55C15.5 55 13.7 53 13.5 50L12.5 39C12 34 11.5 30 10.5 27C9 23 8 18 8 12Z" fill="#f8f3e6" stroke="#8c7a46" stroke-width="3" stroke-linejoin="round"/></svg></span>
       <span>RECTO<span class="brand-accent">oth</span></span>
     </a>
     <div class="topbar-right">
-      <span class="location-note">A tooth library for Manila</span>
+      <span class="location-note">Sampaloc, Manila</span>
       <button class="list-btn" id="listBtn" type="button">Your list <span class="list-count" id="listCount">0</span></button>
       <button class="icon-button" id="refreshButton" type="button" aria-label="Refresh library" title="Refresh library">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6.5L20 12M4 12l2 5.5A7 7 0 0 0 18.4 15"/></svg>
@@ -104,55 +101,52 @@
 
   <main id="app" class="app-shell">
     <section class="hero" id="homeView">
-      <div class="eyebrow"><span class="eyebrow-dot"></span> THE STUDENT TOOTH MARKET</div>
-      <h1>Find the right<br><span>tooth for your studies.</span></h1>
-      <p class="hero-copy">Browse individual specimens, inspect every angle, and find your next study piece.</p>
+      <h1>Real teeth to practice on, picked up near <span class="hl">Recto</span>.</h1>
+      <p class="hero-copy">Pick a tooth, send your pre-order, and we meet near Mendiola or Recto. Nothing is paid on this site.</p>
       <div class="section-heading">
-        <div><span class="micro-label">WHAT ARE YOU AFTER?</span><h2>Choose where to start</h2></div>
+        <div><h2>What do you need today?</h2></div>
         <span class="collection-count" id="totalCount">Loading library…</span>
       </div>
       <div class="choice-grid">
         <button class="choice-card" id="chooseStd" type="button">
-          <span class="micro-label">STANDARD TEETH</span>
-          <strong>Everyday practice teeth</strong>
-          <span class="choice-text">Pick a type and an FDI number, take a random one, or order in bulk. No photos.</span>
-          <span class="choice-stock" id="stdStock">—</span>
+          <strong>Plain practice teeth</strong>
+          <span class="choice-text">Pick the tooth number you need, or let us pick. One tooth or fifty. No photos.</span>
+          <span class="choice-stock" id="stdStock">Counting...</span>
         </button>
         <button class="choice-card" id="chooseSp" type="button">
-          <span class="micro-label">SPECIAL CASES</span>
-          <strong>Teeth with a condition</strong>
-          <span class="choice-text">Cavities, tartar, extra roots, unusual shapes, fillings and more. Each one is photographed from every angle.</span>
-          <span class="choice-stock" id="spStock">—</span>
+          <strong>Teeth with something to see</strong>
+          <span class="choice-text">Cavities, tartar, extra roots, odd shapes, old fillings. Every tooth has photos from all around.</span>
+          <span class="choice-stock" id="spStock">Counting...</span>
         </button>
       </div>
-      <p class="home-footnote">You can mix both in one pre-order. Everything you add goes to Your list.</p>
+      <p class="home-footnote">You can mix both in one pre-order. Everything you add lands in Your list.</p>
     </section>
 
     <section class="catalog-view hidden" id="stdView">
       <button class="back-link hidden" id="stdBack" type="button"><span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg></span> Back</button>
       <div class="catalog-heading">
-        <div><span class="micro-label">STANDARD TEETH</span><h1 id="stdTitle">Choose a tooth type</h1><p id="stdSub">Standard teeth are clean everyday practice teeth with no photos.</p></div>
+        <div><h1 id="stdTitle">Choose a tooth type</h1><p id="stdSub">Standard teeth are clean everyday practice teeth with no photos.</p></div>
         <div class="catalog-total" id="stdTotal">0 in stock</div>
       </div>
       <div class="type-grid" id="typeGrid">
         <button class="type-card" data-type="i" type="button">
           <span class="type-number">01</span><span class="type-art art-incisor"><i></i></span>
-          <span class="type-card-bottom"><strong>Incisor</strong><span class="type-count">— available</span></span>
+          <span class="type-card-bottom"><strong>Incisor</strong><span class="type-count">Counting...</span></span>
           <span class="card-arrow"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-arrow-ne"/></svg></span>
         </button>
         <button class="type-card" data-type="c" type="button">
           <span class="type-number">02</span><span class="type-art art-canine"><i></i></span>
-          <span class="type-card-bottom"><strong>Canine</strong><span class="type-count">— available</span></span>
+          <span class="type-card-bottom"><strong>Canine</strong><span class="type-count">Counting...</span></span>
           <span class="card-arrow"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-arrow-ne"/></svg></span>
         </button>
         <button class="type-card" data-type="p" type="button">
           <span class="type-number">03</span><span class="type-art art-premolar"><i></i></span>
-          <span class="type-card-bottom"><strong>Premolar</strong><span class="type-count">— available</span></span>
+          <span class="type-card-bottom"><strong>Premolar</strong><span class="type-count">Counting...</span></span>
           <span class="card-arrow"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-arrow-ne"/></svg></span>
         </button>
         <button class="type-card" data-type="m" type="button">
           <span class="type-number">04</span><span class="type-art art-molar"><i></i></span>
-          <span class="type-card-bottom"><strong>Molar</strong><span class="type-count">— available</span></span>
+          <span class="type-card-bottom"><strong>Molar</strong><span class="type-count">Counting...</span></span>
           <span class="card-arrow"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-arrow-ne"/></svg></span>
         </button>
       </div>
@@ -167,7 +161,7 @@
 
     <section class="catalog-view hidden" id="spView">
       <div class="catalog-heading">
-        <div><span class="micro-label">SPECIAL CASES</span><h1>Choose a category</h1><p>Each tooth in these categories has its own photos from every angle.</p></div>
+        <div><h1>Choose a category</h1><p>Each tooth in these categories has its own photos from every angle.</p></div>
       </div>
       <div class="cat-grid" id="catGrid"></div>
     </section>
@@ -175,7 +169,7 @@
     <section class="catalog-view hidden" id="catalogView">
       <button class="back-link" id="backHome" type="button"><span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg></span> All categories</button>
       <div class="catalog-heading">
-        <div><span class="micro-label">BROWSE COLLECTION</span><h1 id="catalogTitle">Incisors</h1><p id="catalogSubtitle">Available specimens</p></div>
+        <div><h1 id="catalogTitle">Incisors</h1><p id="catalogSubtitle">Available specimens</p></div>
         <div class="catalog-total" id="catalogTotal">0 pieces</div>
       </div>
       <div class="chips" id="catChips"></div>
@@ -198,7 +192,7 @@
     </div>
     <div class="stage-content">
       <div class="stage-title">
-        <span class="micro-label" id="stageType">TOOTH SPECIMEN</span>
+        <span class="stage-kind" id="stageType">TOOTH SPECIMEN</span>
         <h2 id="stageName">p13</h2>
         <span class="status-pill" id="stageStatus">Available</span>
         <span class="stage-price" id="stagePrice"></span>
@@ -238,7 +232,6 @@
     <div class="modal-backdrop" id="listBackdrop"></div>
     <div class="modal-panel" id="listPanel">
       <button class="modal-close" id="listClose" type="button" aria-label="Close"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
-      <span class="micro-label">YOUR LIST</span>
       <h2 id="listTitle">Ready to pre-order?</h2>
       <div class="list-lines" id="listLines"></div>
       <p class="undo-row hidden" id="undoRow"><span id="undoText"></span><button id="undoBtn" type="button">Undo</button></p>
@@ -258,7 +251,6 @@
       <button class="modal-close" id="preClose" type="button" aria-label="Close"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
 
       <form id="preForm" class="pre-form" novalidate>
-        <span class="micro-label">PRE-ORDER</span>
         <h2 id="preTitle">Reserve this tooth</h2>
         <div class="pre-summary"><strong id="preToothName">p13</strong><span id="preToothMeta">Premolar</span><span class="pre-price" id="prePrice"></span></div>
 
@@ -298,7 +290,6 @@
       </form>
 
       <div class="pre-result hidden" id="preResult">
-        <span class="micro-label">ALMOST DONE</span>
         <h2>Send your pre-order in chat</h2>
         <p class="result-lead">Your pre-order is not sent yet. Follow these steps in order. Order code: <strong id="preOrderId"></strong></p>
         <ol class="steps">
@@ -326,7 +317,7 @@
   </section>
 
   <div class="add-bar hidden" id="addBar">
-    <div class="add-info"><span class="micro-label">SELECTED</span><strong id="addLabel">Pick a number or Random</strong></div>
+    <div class="add-info"><strong id="addLabel">Pick a number or Random</strong></div>
     <div class="stepper" role="group" aria-label="Quantity">
       <button type="button" id="qMinus" aria-label="Fewer"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-minus_"/></svg></button>
       <span id="qVal">0</span>
