@@ -376,3 +376,41 @@ html body .num-tile em { background: none !important; padding: 0 !important; col
 html body .type-art { width: 92px; height: 115px; top: 44px; filter: none; }
 html body .type-card .art-molar { width: 92px; height: 115px; top: 44px; }
 html body .type-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+
+/* ---------- Tooth number chart ---------- */
+.chart-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #cfc8b5; border-radius: 8px; background: #f8f5ec; color: #2b2e32; font: 600 13px "Public Sans", system-ui, sans-serif; cursor: pointer; }
+.chart-btn .icon { width: 20px; height: 20px; color: #a85a4f; }
+.chart-btn[aria-expanded="true"] { background: #2b2e32; color: #fff; border-color: #2b2e32; }
+.chart-btn[aria-expanded="true"] .icon { color: #f0d77a; }
+.chart-layer { position: fixed; inset: 0; z-index: 27; pointer-events: none; }
+.chart-scrim { position: absolute; inset: 0; background: rgba(43, 46, 50, .14); }
+.chart-panel { position: fixed; top: 96px; right: 16px; width: clamp(330px, 40vw, 450px); overflow-y: auto; padding: 12px 14px 14px; border: 1px solid #d8d2c2; border-radius: 12px; background: #f8f5ec; box-shadow: 0 12px 34px rgba(43, 46, 50, .2); pointer-events: auto; }
+.chart-head { display: flex; align-items: baseline; gap: 8px; }
+.chart-head h2 { margin: 0; font-size: 20px; }
+.chart-sub { flex: 1; color: #8d887a; font-size: 12px; }
+.chart-tool { align-self: center; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #cfc8b5; border-radius: 8px; background: #fbf9f3; color: #2b2e32; cursor: pointer; }
+.chart-tool .icon { width: 16px; height: 16px; }
+.chart-note { min-height: 2.6em; margin: 6px 0 4px; color: #5f5b50; font-size: 13px; line-height: 1.4; }
+.chart-svg svg { display: block; width: 100%; height: auto; }
+.chart-legend { margin: 6px 0 0; color: #5f5b50; font-size: 12px; line-height: 1.45; }
+.chart-key { margin-top: 8px; border-top: 1px solid #e0dacb; padding-top: 8px; font-size: 12px; color: #5f5b50; }
+.chart-key summary { cursor: pointer; font-weight: 600; color: #2b2e32; }
+.chart-key p { margin: 6px 0 0; line-height: 1.5; }
+.tt { transition: opacity .2s; }
+.tt.dim { opacity: .34; }
+.tt.warm rect { fill: #f3e3a6; stroke: #b9a050; }
+.tt.hot rect { fill: #e4c77b; stroke: #7a6a3c; stroke-width: 2; }
+.tt.hot text { fill: #2b2e32; }
+.chart-panel.full { top: 10px !important; right: 10px; bottom: 10px; left: 10px; width: auto; max-height: none !important; display: flex; flex-direction: column; }
+.chart-panel.full .chart-svg { flex: 1; min-height: 0; }
+.chart-panel.full .chart-svg svg { height: 100%; }
+.chart-layer:has(.chart-panel.full) .chart-scrim { background: rgba(43, 46, 50, .34); }
+.list-chart { margin: 12px 0 0; padding: 8px 10px; border: 1px solid #e0dacb; border-radius: 10px; background: #fbf9f3; }
+.list-chart svg { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; }
+body.in-personal .chart-btn, body.in-personal .chart-layer { display: none !important; }
+@media (max-width: 700px) {
+  .chart-panel { left: 8px; right: 8px; width: auto; }
+  .chart-btn span { display: none; }
+  .chart-btn { padding: 9px; }
+}
