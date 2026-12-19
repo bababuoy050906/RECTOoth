@@ -1,4 +1,4 @@
-/* RECTOoth — Library.zip-driven static catalogue */
+/* RECTOoth: Library.zip-driven static catalogue */
 (() => {
   "use strict";
   window.__rectoothStarted = true;   // tells the page watchdog that this script is running
@@ -1020,8 +1020,8 @@
       empty.style.transform = "translate(-50%,-50%)";
       empty.innerHTML = '<span class="angle-placeholder">No angle images available</span>';
       orbit.append(empty);
-      $("surfaceIndicator").textContent = "NO ANGLES";
-      $("anglePosition").textContent = "— / —";
+      $("surfaceIndicator").textContent = "No angles";
+      $("anglePosition").textContent = "0 / 0";
       $("scrub").classList.add("hidden");
       return;
     }
@@ -1074,7 +1074,7 @@
     if (idx !== view.shownIndex) {
       view.shownIndex = idx;
       const angle = state.angles[idx];
-      $("surfaceIndicator").textContent = `${angle.surface.toUpperCase()} VIEW`;
+      $("surfaceIndicator").textContent = `${angle.surface} view`;
       $("anglePosition").textContent = `${pad2(idx + 1)} / ${pad2(n)}`;
       scrubTrack.setAttribute("aria-valuenow", String(idx + 1));
       scrubTrack.setAttribute("aria-valuetext", `${angle.surface} view, ${idx + 1} of ${n}`);
@@ -1267,8 +1267,8 @@
     state.angles = [...(tooth.top || []).map(path => ({ path, surface: "Top" })),
                     ...(tooth.bottom || []).map(path => ({ path, surface: "Bottom" }))];
     $("stageName").textContent = tooth.name;
-    $("stageType").textContent = `${tooth.type || "TOOTH"} SPECIMEN`;
-    $("stageCounter").textContent = tooth.soldOutCopy ? "ARCHIVED SOLD COPY" : "SPECIMEN DETAIL";
+    $("stageType").textContent = `${(TYPE_INFO[tooth.typeLetter] || {}).label || tooth.type || "Tooth"} specimen`;
+    $("stageCounter").textContent = tooth.soldOutCopy ? "Archived sold copy" : "Specimen detail";
     $("stageStatus").textContent = tooth.status === "marked_sold" || tooth.status === "sold_copy" ? "Sold out" : "Available";
     $("stageStatus").classList.toggle("sold", tooth.status !== "available");
     $("stagePrice").textContent = priceLabel(tooth);
