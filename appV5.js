@@ -891,7 +891,7 @@
       row.append(rm);
       box.append(row);
     }
-    $("listChart").innerHTML = cart.length ? chartSVG(chartContext(true)) : "";
+    $("listChart").innerHTML = cart.length ? chartSVG(chartContext(true), "lc") : "";
     $("listTotal").textContent = cart.length ? totalText(cart) : "";
     $("listOrder").disabled = !cart.length;
     $("listClear").classList.toggle("hidden", !cart.length);
@@ -946,14 +946,25 @@
   const TOOTH_NAMES = ["", "Central incisor", "Lateral incisor", "Canine", "First premolar", "Second premolar", "First molar", "Second molar", "Third molar (wisdom tooth)"];
   const UPPER_ROW = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
   const LOWER_ROW = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
-  const TOOTH_SIZE = { i: [16, 25], c: [17, 28], p: [18, 23], m: [27, 25] };   // [along the arch, across the arch]
-  const CHART_W = 420, CHART_H = 356;
+  const TOOTH_DESC = ["", "Central incisor", "Lateral incisor", "Canine (eye tooth)", "First premolar", "Second premolar", "First molar (6-yr)", "Second molar (12-yr)", "Third molar (wisdom)"];
+  // The four lists beside the picture, in the order the patient's mouth is drawn (viewer's left first).
+  const QUAD_LISTS = [
+    ["ur", "Upper right", [18, 17, 16, 15, 14, 13, 12, 11]],
+    ["ul", "Upper left", [21, 22, 23, 24, 25, 26, 27, 28]],
+    ["lr", "Lower right", [41, 42, 43, 44, 45, 46, 47, 48]],
+    ["ll", "Lower left", [38, 37, 36, 35, 34, 33, 32, 31]]
+  ];
+  const TOOTH_SIZE = {          // [along the arch, across the arch]
+    upper: { i: [19, 27], c: [20, 29], p: [20, 25], m: [28, 26] },
+    lower: { i: [15, 24], c: [17, 27], p: [18, 24], m: [24, 25] }
+  };
+  const CHART_W = 440, CHART_H = 390;
+  const MOUTH = { cx: 220, upper: { cy: 164, rx: 144, ry: 92 }, lower: { cy: 246, rx: 124, ry: 84 } };
   /* chart layout begin */
   const chartLayout = (() => {
-    const rx = 168, ry = 122, cx = CHART_W / 2, gap = 26, pad = 34;
-    const upperCy = pad + ry + 14, lowerCy = upperCy + gap, teeth = [];
-    for (const [row, upper] of [[UPPER_ROW, true], [LOWER_ROW, false]]) {
-      const cy = upper ? upperCy : lowerCy, pts = [];
+    const teeth = [], arches = {}, cx = MOUTH.cx, gap = 1.6;
+    for (const [row, key] of [[UPPER_ROW, "upper"], [LOWER_ROW, "lower"]]) {
+      const upper = key === "upper", { cy, rx, ry } = MOUTH[key], sizes = TOOTH_SIZE[key], pts = [];
       let len = 0, prev = null;
       for (let k = 0; k <= 600; k++) {
         const t = Math.PI - (Math.PI * k) / 600;
@@ -962,23 +973,25 @@
         pts.push({ x, y, s: len, t });
         prev = { x, y };
       }
-      const widths = row.map((n) => TOOTH_SIZE[typeOf(n)][0] + 3);
-      let s = (len - widths.reduce((a, b) => a + b, 0)) / 2;
+      const raw = row.map((n) => sizes[typeOf(n)][0]);
+      const fit = Math.min(1, (len - gap * (row.length - 1)) / raw.reduce((a, b) => a + b, 0));   // shrink only if a row would not fit
+      const widths = raw.map((w) => w * fit);
+      let s = (len - widths.reduce((a, b) => a + b, 0) - gap * (row.length - 1)) / 2;
       row.forEach((n, i) => {
         const mid = s + widths[i] / 2;
-        s += widths[i];
+        s += widths[i] + gap;
         let k = pts.findIndex((p) => p.s >= mid);
         if (k < 1) k = 1;
         const a = pts[k - 1], b = pts[k], f = (mid - a.s) / ((b.s - a.s) || 1);
         const tt = a.t + (b.t - a.t) * f;
-        let ox = Math.cos(tt) / rx, oy = (upper ? -Math.sin(tt) : Math.sin(tt)) / ry;
-        const ol = Math.hypot(ox, oy) || 1;
+        const ox = Math.cos(tt) / rx, oy = (upper ? -Math.sin(tt) : Math.sin(tt)) / ry, ol = Math.hypot(ox, oy) || 1;
         const type = typeOf(n);
-        teeth.push({ n, type, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, ang: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI,
-                     ox: ox / ol, oy: oy / ol, w: TOOTH_SIZE[type][0], h: TOOTH_SIZE[type][1] });
+        teeth.push({ n, type, upper, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f,
+                     ang: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI, ox: ox / ol, oy: oy / ol, w: widths[i], h: sizes[type][1] });
       });
+      arches[key] = pts;
     }
-    return { teeth, cx, upperCy, lowerCy };
+    return { teeth, arches };
   })();
   /* chart layout end */
 
@@ -1013,23 +1026,67 @@
     return ctx;
   }
 
-  function chartSVG(ctx) {
+  // One tooth outline, drawn with the biting edge towards +y.
+  function toothPath(type, w, h) {
+    const hh = h / 2, n = (v) => v.toFixed(1);
+    const P = (cmd, ...c) => cmd + c.map(n).join(" ") + " ";
+    if (type === "i") return P("M", -.38 * w, -hh) + P("Q", 0, -hh - .10 * h, .38 * w, -hh) + P("C", .50 * w, -.15 * h, .52 * w, .20 * h, .47 * w, hh - .07 * h) +
+      P("Q", .44 * w, hh, .32 * w, hh) + P("L", -.32 * w, hh) + P("Q", -.44 * w, hh, -.47 * w, hh - .07 * h) + P("C", -.52 * w, .20 * h, -.50 * w, -.15 * h, -.38 * w, -hh) + "Z";
+    if (type === "c") return P("M", -.36 * w, -hh) + P("Q", 0, -hh - .09 * h, .36 * w, -hh) + P("C", .54 * w, -.10 * h, .52 * w, .22 * h, .08 * w, hh) +
+      P("Q", 0, hh + .05 * h, -.08 * w, hh) + P("C", -.52 * w, .22 * h, -.54 * w, -.10 * h, -.36 * w, -hh) + "Z";
+    if (type === "p") return P("M", -.38 * w, -hh) + P("Q", 0, -hh - .08 * h, .38 * w, -hh) + P("C", .52 * w, -.10 * h, .54 * w, .20 * h, .44 * w, hh - .10 * h) +
+      P("Q", .38 * w, hh, .22 * w, hh) + P("Q", .08 * w, hh, 0, hh - .05 * h) + P("Q", -.08 * w, hh, -.22 * w, hh) + P("Q", -.38 * w, hh, -.44 * w, hh - .10 * h) +
+      P("C", -.54 * w, .20 * h, -.52 * w, -.10 * h, -.38 * w, -hh) + "Z";
+    return P("M", -.40 * w, -hh) + P("Q", 0, -hh - .06 * h, .40 * w, -hh) + P("C", .52 * w, -.20 * h, .54 * w, .15 * h, .48 * w, hh - .12 * h) +
+      P("Q", .42 * w, hh, .26 * w, hh) + P("Q", .12 * w, hh, 0, hh - .04 * h) + P("Q", -.12 * w, hh, -.26 * w, hh) + P("Q", -.42 * w, hh, -.48 * w, hh - .12 * h) +
+      P("C", -.54 * w, .15 * h, -.52 * w, -.20 * h, -.40 * w, -hh) + "Z";
+  }
+
+  // The open-mouth picture. uid keeps gradient and clip ids unique when two charts are on the page.
+  function chartSVG(ctx, uid = "mc") {
     const focus = ctx.hot.size + ctx.warm.size > 0;
-    let g = "";
+    const arch = (key, grow) => chartLayout.arches[key].filter((_, i) => i % 12 === 0 || i === 600)
+      .map((q, i) => {
+        const m = MOUTH[key], dx = q.x - MOUTH.cx, dy = q.y - m.cy, d = Math.hypot(dx / m.rx, dy / m.ry) || 1;
+        return `${i ? "L" : "M"}${(q.x + (dx / m.rx) * grow / d).toFixed(1)} ${(q.y + (dy / m.ry) * grow / d).toFixed(1)}`;
+      }).join(" ");
+    const opening = "M44 195 C44 104 104 42 190 42 C206 42 212 48 220 48 C228 48 234 42 250 42 C336 42 396 104 396 195 C396 286 330 350 220 350 C110 350 44 286 44 195 Z";
+    let g = `<defs>
+      <linearGradient id="${uid}-lip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6b0a5"/><stop offset=".55" stop-color="#cf8478"/><stop offset="1" stop-color="#b86a5e"/></linearGradient>
+      <radialGradient id="${uid}-throat" cx=".5" cy=".52" r=".62"><stop offset="0" stop-color="#5a2724"/><stop offset=".6" stop-color="#7d3832"/><stop offset="1" stop-color="#99483f"/></radialGradient>
+      <linearGradient id="${uid}-tongue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dc8f83"/><stop offset="1" stop-color="#b9675b"/></linearGradient>
+      <linearGradient id="${uid}-tooth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#f0e9d6"/></linearGradient>
+      <clipPath id="${uid}-clip"><path d="${opening}"/></clipPath></defs>`;
+    g += `<path d="M10 195 C10 92 84 12 182 18 C200 19 210 30 220 30 C230 30 240 19 258 18 C356 12 430 92 430 195 C430 298 350 382 220 382 C90 382 10 298 10 195 Z" fill="url(#${uid}-lip)" stroke="#a85a4f" stroke-width="1.6"/>`;
+    g += `<path d="M30 140 C44 74 104 34 182 29 C200 28 210 37 220 37 C230 37 240 28 258 29 C336 34 396 74 410 140 C360 66 300 45 250 43 C234 43 228 49 220 49 C212 49 206 43 190 43 C140 45 80 66 30 140 Z" fill="#fff" opacity=".12"/>`;
+    g += `<path d="${opening}" fill="url(#${uid}-throat)" stroke="#6b2f2a" stroke-width="1.4"/>`;
+    g += `<g clip-path="url(#${uid}-clip)">`;
+    g += `<path d="M122 262 C122 222 168 204 220 204 C272 204 318 222 318 262 C318 296 280 318 220 318 C160 318 122 296 122 262 Z" fill="url(#${uid}-tongue)"/>`;
+    g += `<path d="M220 220 C218 246 222 274 220 304" fill="none" stroke="#8f453d" stroke-width="1.6" stroke-linecap="round" opacity=".45"/>`;
+    g += `<path d="${arch("upper", 4)}" fill="none" stroke="#efc5bb" stroke-width="35" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g += `<path d="${arch("lower", 4)}" fill="none" stroke="#efc5bb" stroke-width="33" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g += `</g>`;
     for (const t of chartLayout.teeth) {
       const cls = ctx.hot.has(t.n) ? "hot" : ctx.warm.has(t.n) ? "warm" : focus ? "dim" : "";
-      const q = ctx.qty.get(t.n) || 0, rx = t.type === "c" ? t.w / 2.3 : t.type === "m" ? 7 : 5;
-      g += `<g class="tt ${cls}" transform="translate(${t.x.toFixed(1)} ${t.y.toFixed(1)})"><g transform="rotate(${t.ang.toFixed(1)})">` +
-        `<rect x="${-t.w / 2}" y="${-t.h / 2}" width="${t.w}" height="${t.h}" rx="${rx}" fill="#f8f3e6" stroke="#cdb987" stroke-width="1.4"/></g>` +
-        `<text y="3.3" text-anchor="middle" font-size="${t.type === "m" ? 9.5 : 8.5}" font-weight="700" fill="#4a463c">${t.n}</text>`;
-      if (q > 0) g += `<g transform="translate(${(t.ox * (t.h / 2 + 7)).toFixed(1)} ${(t.oy * (t.h / 2 + 7)).toFixed(1)})"><circle r="6.8" fill="#a85a4f"/><text y="3.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">${q}</text></g>`;
+      const q = ctx.qty.get(t.n) || 0;
+      g += `<g class="tt ${cls}" transform="translate(${t.x.toFixed(1)} ${t.y.toFixed(1)})"><g transform="rotate(${t.ang.toFixed(1)})${t.upper ? "" : " scale(1 -1)"}">` +
+        `<path class="tooth" d="${toothPath(t.type, t.w, t.h)}" fill="url(#${uid}-tooth)" stroke="#cbbd9c" stroke-width="1.2"/></g>` +
+        `<circle class="bd" r="${Math.min(7.8, t.w / 2 - .3).toFixed(1)}" fill="#f4ecd2" stroke="#b9a56a" stroke-width="1"/>` +
+        `<text class="bn" y="3.2" text-anchor="middle" font-size="${(Math.min(7.8, t.w / 2 - .3) * 1.18).toFixed(1)}" font-weight="700" fill="#3d3a30">${t.n}</text>`;
+      if (q > 0) g += `<g transform="translate(${(t.ox * (t.h / 2 + 8)).toFixed(1)} ${(t.oy * (t.h / 2 + 8)).toFixed(1)})"><circle r="6.8" fill="#a85a4f" stroke="#fff" stroke-width="1.2"/><text y="3.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">${q}</text></g>`;
       g += "</g>";
     }
-    const { cx, upperCy, lowerCy } = chartLayout;
-    const label = (x, y, text, anchor) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="10" fill="#8d887a">${text}</text>`;
-    g += label(8, upperCy + 22, "Patient's right", "start") + label(CHART_W - 8, upperCy + 22, "Patient's left", "end") +
-         label(cx, upperCy - 52, "Upper", "middle") + label(cx, lowerCy + 60, "Lower", "middle");
-    return `<svg viewBox="0 0 ${CHART_W} ${CHART_H}" width="100%" role="img" aria-label="Tooth number chart, upper and lower teeth">${g}</svg>`;
+    return `<svg viewBox="0 0 ${CHART_W} ${CHART_H}" width="100%" role="img" aria-label="Tooth number chart: an open mouth with the upper and lower teeth numbered">${g}</svg>`;
+  }
+
+  // The four name lists beside the picture.
+  function chartQuadsHTML(ctx) {
+    const focus = ctx.hot.size + ctx.warm.size > 0;
+    return QUAD_LISTS.map(([key, title, nums]) => `<section class="quad q-${key}"><h3>${title}<span>${nums[0]} to ${nums[nums.length - 1]}</span></h3><ol>` +
+      nums.map((n) => {
+        const cls = ctx.hot.has(n) ? "hot" : ctx.warm.has(n) ? "warm" : focus ? "dim" : "", q = ctx.qty.get(n) || 0;
+        return `<li class="${cls}"><b>${n}</b><span>${TOOTH_DESC[n % 10]}</span>${q ? `<i>x${q}</i>` : ""}</li>`;
+      }).join("") + "</ol></section>").join("");
   }
 
   function positionChart() {
@@ -1043,7 +1100,8 @@
 
   function renderChart() {
     const ctx = chartContext(false);
-    $("chartSvg").innerHTML = chartSVG(ctx);
+    $("chartSvg").innerHTML = chartSVG(ctx, "mc");
+    $("chartQuads").innerHTML = chartQuadsHTML(ctx);
     $("chartNote").textContent = ctx.note;
     const total = sumQty(cart);
     $("chartLegend").textContent = total
@@ -1465,7 +1523,7 @@
   const pre = {
     tooth: null, map: null, marker: null, pin: null, pinLabel: "",
     edited: false, geoToken: 0, geoTimer: 0, copied: false,
-    shotUrl: null, lastNick: "", orderId: ""
+    shotUrl: null, lastNick: "", lastContactType: "Messenger", lastContact: "", orderId: ""
   };
   const PIN_HINT = "Tap the map to drop a pin. The address fills in automatically.";
 
@@ -1500,6 +1558,8 @@
       return li;
     }));
     $("preNick").value = pre.lastNick;
+    $("preContactType").value = pre.lastContactType;
+    $("preContact").value = pre.lastContact;
     $("preLocation").value = "";
     $("preDate").value = "";
     $("preTime").value = "";
@@ -1645,7 +1705,7 @@
   });
 
   $("preLocation").addEventListener("input", () => { pre.edited = true; });
-  ["preNick", "preLocation", "preDate", "preTime"].forEach((id) => {
+  ["preNick", "preContact", "preLocation", "preDate", "preTime"].forEach((id) => {
     $(id).addEventListener("input", () => $(id).closest(".field").classList.remove("invalid"));
   });
   $("pinClear").addEventListener("click", () => clearPin(false));
@@ -1664,7 +1724,7 @@
   });
 
   /* Message */
-  function buildMessage({ nick, place, when, orderId }) {
+  function buildMessage({ nick, contact, place, when, orderId }) {
     const items = pre.items, count = sumQty(items);
     const whenText = when.toLocaleString("en-PH", {
       weekday: "short", year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
@@ -1677,7 +1737,7 @@
       lines.push(`${i + 1}. ${l.qty} x ${lineLabel(l)} (${price})`);
     });
     if (items.some((l) => l.kind === "random")) lines.push("(Random numbers: the seller picks from what is in stock.)");
-    lines.push(totalLine, `Nickname: ${nick}`, `Meetup place: ${place}`);
+    lines.push(totalLine, `Nickname: ${nick}`, `Contact: ${contact}`, `Meetup place: ${place}`);
     if (pre.pin) lines.push(`Map pin: https://www.google.com/maps?q=${pre.pin.lat.toFixed(6)},${pre.pin.lng.toFixed(6)}`);
     lines.push(`Pick-up offer: ${whenText}`);
     if (pre.pin) lines.push("(Map screenshot attached.)");
@@ -1685,6 +1745,36 @@
       lines.push("", `Kumusta po! Gusto kong mag-pre-order ng ${count} na ngipin (${totalLine}). Lugar ng meetup: ${place}. Petsa at oras: ${whenText}. Salamat po!`);
     }
     return { text: lines.join("\n"), whenText };
+  }
+
+  /* Structured copy of the order for the seller's sheet */
+  function buildOrderData(items) {
+    const t = listTotals(items);
+    const kinds = new Set(items.map((l) => l.kind));
+    const orderType = kinds.size > 1 ? "Mixed" : kinds.has("std") ? "Standard" : kinds.has("random") ? "Random" : "Special";
+    const notes = [];
+    if (t.estimated) notes.push("Estimate (random picks)");
+    if (t.unknown) notes.push(`${t.unknown} item(s) price to be confirmed`);
+    return {
+      orderType,
+      qty: sumQty(items),
+      total: t.sum,
+      priceNote: notes.join("; ") || "Fixed prices",
+      summary: items.map((l) => `${l.qty} x ${lineLabel(l)}`).join("; "),
+      items: items.map((l) => {
+        const p = unitPrice(l);
+        return {
+          kind: l.kind,
+          type: TYPE_INFO[l.type].plural,
+          number: l.kind === "std" ? l.number : "",
+          name: l.kind === "special" ? l.name : "",
+          category: l.kind === "special" ? (l.categoryTitle || "") : "",
+          qty: l.qty,
+          price: p == null ? null : p,
+          estimate: l.kind === "random"
+        };
+      })
+    };
   }
 
   /* Map screenshot drawn on a canvas from OpenStreetMap tiles */
@@ -1824,10 +1914,10 @@
     else showToast("Could not copy automatically. Select the message and copy it by hand.");
   }
 
-  function showPreorderResult({ nick, place, when }) {
+  function showPreorderResult({ nick, contact, contactType, contactName, place, when }) {
     const orderId = "RT-" + Date.now().toString(36).toUpperCase().slice(-5);
     pre.orderId = orderId;
-    const { text, whenText } = buildMessage({ nick, place, when, orderId });
+    const { text, whenText } = buildMessage({ nick, contact, place, when, orderId });
     $("preOrderId").textContent = orderId;
     $("messageBox").value = text;
     $("chatLink").href = CONFIG.messengerLink || "#";
@@ -1836,16 +1926,92 @@
     $("shotImg").removeAttribute("src");
     const hasPin = !!pre.pin;
     $("step3").classList.toggle("hidden", !hasPin);
-    $("shotDownload").classList.add("is-locked");
-    $("shotDownload").removeAttribute("href");
-    $("shotLoading").textContent = "Preparing map image...";
-    $("shotLoading").classList.remove("hidden");
     $("preForm").classList.add("hidden");
     $("preResult").classList.remove("hidden");
     $("preModalPanel").scrollTop = 0;
 
-    if (hasPin) {
-      const snapshot = { lat: pre.pin.lat, lng: pre.pin.lng, place, orderId, toothName: pre.summary, whenText };
+    pre.lastOrder = {
+      orderId, text, nick, contact, contactType, contactName, place, whenText,
+      whenISO: when.toISOString(),
+      pin: pre.pin ? { lat: pre.pin.lat, lng: pre.pin.lng } : null,
+      data: buildOrderData(pre.items),
+      snapshot: hasPin ? { lat: pre.pin.lat, lng: pre.pin.lng, place, orderId, toothName: pre.summary, whenText } : null
+    };
+    submitOrder();
+  }
+
+  /* Automatic sending (emails the order through the Apps Script web app) */
+  function setSendState(state) {
+    const sent = state === "sent", sending = state === "sending", failed = state === "failed";
+    $("sendTitle").textContent = sent ? "Your pre-order was sent" : sending ? "Sending your pre-order..." : "We could not send it automatically";
+    $("sendMsg").textContent = sent
+      ? "The seller received it. Keep your order code."
+      : sending ? "Please wait a moment."
+      : "Try again, or send it in chat using the steps below.";
+    $("fallbackSteps").classList.toggle("hidden", !failed);
+    $("retrySend").classList.toggle("hidden", !failed);
+  }
+
+  async function submitOrder() {
+    const o = pre.lastOrder;
+    if (!o || pre.sending) return;
+    pre.sending = true;
+    setSendState("sending");
+    let ok = false;
+    try {
+      const url = CONFIG.orderEndpoint;
+      if (!url || /PASTE_|YOUR_/i.test(url)) throw new Error("orderEndpoint is not set in config.js");
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 20000);
+      try {
+        // no-cors: the browser cannot read the reply, but a network failure still throws.
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          signal: ctrl.signal,
+          body: new URLSearchParams({
+            orderId: o.orderId,
+            nick: o.nick,
+            contact: o.contact,
+            contactType: o.contactType,
+            contactName: o.contactName,
+            place: o.place,
+            when: o.whenText,
+            whenISO: o.whenISO,
+            pinLat: o.pin ? String(o.pin.lat.toFixed(6)) : "",
+            pinLng: o.pin ? String(o.pin.lng.toFixed(6)) : "",
+            orderType: o.data.orderType,
+            qty: String(o.data.qty),
+            total: String(o.data.total),
+            priceNote: o.data.priceNote,
+            summary: o.data.summary,
+            items: JSON.stringify(o.data.items),
+            message: o.text
+          })
+        });
+        ok = true;
+      } finally { clearTimeout(timer); }
+    } catch (error) {
+      console.warn("Could not send the pre-order:", error);
+    }
+    pre.sending = false;
+    if (pre.orderId !== o.orderId) return;
+    if (ok) { setSendState("sent"); return; }
+    setSendState("failed");
+    startShot(o);
+  }
+
+  /* Backup only: map image for the manual chat steps if sending failed */
+  function startShot(o) {
+    if (!o.snapshot) return;
+    const { orderId, snapshot } = o;
+    releaseShot();
+    $("shotImg").removeAttribute("src");
+    $("shotDownload").classList.add("is-locked");
+    $("shotDownload").removeAttribute("href");
+    $("shotLoading").textContent = "Preparing map image...";
+    $("shotLoading").classList.remove("hidden");
+    {
       buildMapShot(snapshot).then((blob) => {
         if (pre.orderId !== orderId || preModal.classList.contains("hidden")) return;
         pre.shotUrl = URL.createObjectURL(blob);
@@ -1872,6 +2038,7 @@
   $("preBackdrop").addEventListener("click", closePreorder);
   $("preDone").addEventListener("click", closePreorder);
   $("copyBtn").addEventListener("click", copyMessage);
+  $("retrySend").addEventListener("click", submitOrder);
   $("messageBox").addEventListener("copy", () => setCopied(true));
   $("chatLink").addEventListener("click", (event) => {
     if (!pre.copied) {
@@ -1891,6 +2058,8 @@
   $("preForm").addEventListener("submit", (event) => {
     event.preventDefault();
     const nick = $("preNick").value.trim();
+    const contactType = $("preContactType").value;
+    const contactName = $("preContact").value.trim();
     const place = $("preLocation").value.trim();
     const dateValue = $("preDate").value;
     const timeValue = $("preTime").value;
@@ -1909,6 +2078,7 @@
       field.focus({ preventScroll: true });
     };
     if (!nick) return fail("Please enter a nickname or alias.", $("preNick"));
+    if (contactName.length < 2) return fail("Please enter your profile name or username so the seller can reach you.", $("preContact"));
     if (place.length < 2) return fail("Please type where you want to meet, or drop a pin on the map.", $("preLocation"));
     if (!dateValue) return fail("Please choose a pick-up date.", $("preDate"));
     if (!timeValue) return fail("Please choose a pick-up time.", $("preTime"));
@@ -1916,7 +2086,9 @@
     if (Number.isNaN(when.getTime()) || when.getTime() < Date.now()) return fail("That date and time has already passed. Please pick one that is still ahead.", $("preDate"));
     err.classList.add("hidden");
     pre.lastNick = nick;
-    showPreorderResult({ nick, place, when });
+    pre.lastContactType = contactType;
+    pre.lastContact = contactName;
+    showPreorderResult({ nick, contact: `${contactType} - ${contactName}`, contactType, contactName, place, when });
   });
 
   /* ---------- Loading Library.zip ---------- */
