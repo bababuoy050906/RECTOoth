@@ -324,7 +324,7 @@ body.has-addbar .added-note { bottom: calc(96px + env(safe-area-inset-bottom)); 
 .undo-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; background: #e3e9e1; color: #46604f; font-size: 13px; font-weight: 600; }
 .undo-row button { border: 0; background: transparent; color: #2f4a3a; font: 800 13px "DM Sans", sans-serif; text-decoration: underline; cursor: pointer; }
 .list-total { margin: 14px 2px 0; color: var(--ink); font: 800 15px Manrope, sans-serif; }
-.list-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.list-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 10px; }
 .list-actions .secondary-btn { margin-top: 0; padding: 12px 8px; font-size: 13px; }
 #listClear { margin-top: 12px; }
 @media (max-width: 560px) { .modes { top: 60px; padding: 8px 14px; } .add-bar .primary-btn { padding: 12px; font-size: 13px; } }
