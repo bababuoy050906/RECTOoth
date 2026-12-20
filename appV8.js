@@ -1765,10 +1765,12 @@
   }
 
   /* Structured copy of the order for the seller's sheet */
+  const groupOfLine = (l) => (CATEGORIES.find((c) => c.id === l.category) || {}).group || "others";
+  const kindLabel = (l) => l.kind === "std" ? "Standard" : l.kind === "random" ? "Random" : groupOfLine(l) === "carious" ? "Carious" : "Others";
   function buildOrderData(items) {
     const t = listTotals(items);
-    const kinds = new Set(items.map((l) => l.kind));
-    const orderType = kinds.size > 1 ? "Mixed" : kinds.has("std") ? "Standard" : kinds.has("random") ? "Random" : "Special";
+    const labels = new Set(items.map(kindLabel));
+    const orderType = labels.size > 1 ? "Mixed" : [...labels][0] || "Others";
     const notes = [];
     if (t.estimated) notes.push("Estimate (random picks)");
     if (t.unknown) notes.push(`${t.unknown} item(s) price to be confirmed`);
@@ -1782,6 +1784,7 @@
         const p = unitPrice(l);
         return {
           kind: l.kind,
+          group: l.kind === "special" ? groupOfLine(l) : "",
           type: TYPE_INFO[l.type].plural,
           number: l.kind === "std" ? l.number : "",
           name: l.kind === "special" ? l.name : "",
