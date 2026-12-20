@@ -487,6 +487,13 @@
     { id: "restored", title: "Existing filling or crown", term: "Previously restored", blurb: "Silver (amalgam) or tooth-colored filling, or a crown with a post.", types: ["i", "c", "p", "m"] },
     { id: "bgrade", title: "Minor flaws, practice grade", term: "B-grade teeth", blurb: "A small chip, minor crack or slightly curved root. Good for practice.", types: ["i", "c", "p", "m"] }
   ];
+  // Carious teeth are the four decay classes. Everything else is "Others".
+  const CARIOUS_IDS = ["class1", "class2", "class34", "class5"];
+  CATEGORIES.forEach((c) => { c.group = CARIOUS_IDS.includes(c.id) ? "carious" : "others"; });
+  const GROUPS = {
+    carious: { title: "Carious teeth", desc: "Choose the kind of decay. Each tooth has its own photos from every angle.", add: "Add carious teeth" },
+    others: { title: "Other teeth", desc: "Tartar, root shapes, odd forms and more. Each tooth has its own photos from every angle.", add: "Add other teeth" }
+  };
   const MOLAR_PATH = "M8 12C8 7 11 4 15 4C18 4 20 6 24 6C28 6 30 4 33 4C37 4 40 7 40 12C40 18 39 23 37.5 27C36.5 30 36 34 35.5 39L34.5 50C34.3 53 32.5 55 30 55C27.5 55 26.3 53.5 26 51L25 40C24.8 38.5 23.2 38.5 23 40L22 51C21.7 53.5 20.5 55 18 55C15.5 55 13.7 53 13.5 50L12.5 39C12 34 11.5 30 10.5 27C9 23 8 18 8 12Z";
   const INCISOR_PATH = "M13 8C13 5 15 4 18 4H30C33 4 35 5 35 8C35 14 34 20 32.5 26C31.5 30 31 36 30 42L29 52C28.7 55 26.5 56 24 56C21.5 56 19.3 55 19 52L18 42C17 36 16.5 30 15.5 26C14 20 13 14 13 8Z";
   const ICON = (name) => `<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
@@ -598,7 +605,7 @@
 
   function noteAdded(text) {
     $("addedText").textContent = text;
-    $("addedOther").textContent = state.mode === "special" ? "Add standard teeth" : "Add a special case";
+    $("addedOther").textContent = state.mode === "std" ? GROUPS.carious.add : "Add standard teeth";
     $("addedNote").classList.remove("hidden");
     clearTimeout(addedTimer);
     addedTimer = setTimeout(() => $("addedNote").classList.add("hidden"), 7000);
@@ -638,7 +645,9 @@
     stage.classList.add("hidden");
     $("modeBar").classList.toggle("hidden", name === "home");
     $("modeStd").classList.toggle("on", name === "std");
-    $("modeSp").classList.toggle("on", name === "special" || name === "category");
+    const inGroup = name === "special" || name === "category";
+    $("modeCar").classList.toggle("on", inGroup && state.group === "carious");
+    $("modeOth").classList.toggle("on", inGroup && state.group === "others");
     state.activeType = name === "category" ? state.cat : null;
     updateAddBar();
     window.scrollTo(0, 0);
@@ -647,15 +656,17 @@
   }
   function showHome() { state.mode = "home"; showView("home"); }
   function showStandard() { state.mode = "std"; state.stdType = null; state.stdSel = null; state.bulk = false; renderStandard(); showView("std"); }
-  function showSpecial() { state.mode = "special"; state.cat = null; renderCategories(); showView("special"); }
+  function showGroup(group) { state.mode = "special"; state.group = group; state.cat = null; renderCategories(); showView("special"); }
 
   function renderHome() {
     const teeth = state.manifest.teeth || [];
     const stdAll = TYPES.reduce((s, t) => s + typeStock(t), 0);
-    const spAvail = teeth.filter((t) => t.status === "available" && CATEGORIES.some((c) => c.id === t.category)).length;
-    $("totalCount").textContent = `${stdAll + spAvail} available`;
+    const groupAvail = (g) => teeth.filter((t) => t.status === "available" && CATEGORIES.some((c) => c.id === t.category && c.group === g)).length;
+    const carAvail = groupAvail("carious"), othAvail = groupAvail("others");
+    $("totalCount").textContent = `${stdAll + carAvail + othAvail} available`;
     $("stdStock").textContent = `${stdAll} in stock`;
-    $("spStock").textContent = `${spAvail} in stock`;
+    $("carStock").textContent = `${carAvail} in stock`;
+    $("othStock").textContent = `${othAvail} in stock`;
     document.querySelectorAll(".type-card").forEach((card) => {
       const n = typeStock(card.dataset.type);
       card.querySelector(".type-count").textContent = n > 0 ? `${n} in stock` : "Out of stock";
@@ -801,7 +812,10 @@
   const catOf = (t) => t.category;
   function renderCategories() {
     const teeth = state.manifest.teeth || [];
-    $("catGrid").replaceChildren(...CATEGORIES.map((c) => {
+    const g = GROUPS[state.group] || GROUPS.carious;
+    $("spTitle").textContent = g.title;
+    $("spDesc").textContent = g.desc;
+    $("catGrid").replaceChildren(...CATEGORIES.filter((c) => c.group === (state.group || "carious")).map((c) => {
       const n = teeth.filter((t) => catOf(t) === c.id && t.status === "available").length;
       const b = document.createElement("button");
       b.type = "button";
@@ -819,7 +833,7 @@
   function openCategory(id, only = "all") {
     const cat = CATEGORIES.find((c) => c.id === id);
     if (!cat) return;
-    state.mode = "special"; state.cat = id; state.catType = only;
+    state.mode = "special"; state.group = cat.group; state.cat = id; state.catType = only;
     const all = (state.manifest.teeth || []).filter((t) => catOf(t) === id);
     const letters = TYPES.filter((t) => cat.types.includes(t) || all.some((x) => x.typeLetter === t));
     const chips = ["all", ...letters].map((letter) => {
@@ -933,13 +947,16 @@
   $("listBackdrop").addEventListener("click", closeList);
   $("listClear").addEventListener("click", () => { cart = []; saveCart(); renderList(); });
   $("listAddStd").addEventListener("click", () => { closeList(); showStandard(); });
-  $("listAddSp").addEventListener("click", () => { closeList(); showSpecial(); });
+  $("listAddCar").addEventListener("click", () => { closeList(); showGroup("carious"); });
+  $("listAddOth").addEventListener("click", () => { closeList(); showGroup("others"); });
   $("listOrder").addEventListener("click", () => { closeList(); openPreorder(); });
   $("chooseStd").addEventListener("click", showStandard);
-  $("chooseSp").addEventListener("click", showSpecial);
+  $("chooseCar").addEventListener("click", () => showGroup("carious"));
+  $("chooseOth").addEventListener("click", () => showGroup("others"));
   $("modeStd").addEventListener("click", showStandard);
-  $("modeSp").addEventListener("click", showSpecial);
-  $("addedOther").addEventListener("click", () => { $("addedNote").classList.add("hidden"); if (state.mode === "special") showStandard(); else showSpecial(); });
+  $("modeCar").addEventListener("click", () => showGroup("carious"));
+  $("modeOth").addEventListener("click", () => showGroup("others"));
+  $("addedOther").addEventListener("click", () => { $("addedNote").classList.add("hidden"); if (state.mode === "std") showGroup("carious"); else showStandard(); });
   $("addedView").addEventListener("click", () => { $("addedNote").classList.add("hidden"); openList(); });
 
   /* ---------- Tooth number chart (FDI) ---------- */
@@ -2186,7 +2203,7 @@
     }
   }
 
-  $("backHome").addEventListener("click", showSpecial);
+  $("backHome").addEventListener("click", () => showGroup(state.group || "carious"));
   $("homeBrand").addEventListener("click", (event) => { event.preventDefault(); showHome(); });
   $("closeStage").addEventListener("click", closeStage);
   $("stageBackdrop").addEventListener("click", closeStage);
