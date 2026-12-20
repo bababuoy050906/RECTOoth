@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="stylesV5.css?v=20261219c">
+  <link rel="stylesheet" href="stylesV6.css?v=20261220a">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <!-- heic2any converts HEIC images in browsers that cannot display them natively. -->
   <script>
@@ -28,7 +28,7 @@
         if (t && t.tagName === "SCRIPT") fail("Could not load " + String(t.src || "a script").split("/").pop().split("?")[0] + ". If you own this site, check that the file is uploaded next to index.html.");
         else fail("Script error: " + (e.message || "unknown"));
       }, true);
-      setTimeout(function () { fail("The site script did not start. If you own this site, check that appV6.js is uploaded next to index.html."); }, 8000);
+      setTimeout(function () { fail("The site script did not start. If you own this site, check that appV7.js is uploaded next to index.html."); }, 8000);
     })();
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
@@ -38,7 +38,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <!-- Your settings, including the Messenger link. -->
   <script defer src="config.js?v=20261219b"></script>
-  <script defer src="appV6.js?v=20261219c"></script>
+  <script defer src="appV7.js?v=20261220a"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -100,7 +100,8 @@
   </header>
   <nav class="modes hidden" id="modeBar" aria-label="Browse">
     <button class="mode-btn" id="modeStd" type="button">Standard teeth</button>
-    <button class="mode-btn" id="modeSp" type="button">Special cases</button>
+    <button class="mode-btn" id="modeCar" type="button">Carious teeth</button>
+    <button class="mode-btn" id="modeOth" type="button">Others</button>
   </nav>
 
   <main id="app" class="app-shell">
@@ -117,10 +118,15 @@
           <span class="choice-text">Pick the tooth number you need, or let us pick. One tooth or fifty. No photos.</span>
           <span class="choice-stock" id="stdStock">Counting...</span>
         </button>
-        <button class="choice-card" id="chooseSp" type="button">
-          <strong>Teeth with something to see</strong>
-          <span class="choice-text">Cavities, tartar, extra roots, odd shapes, old fillings. Every tooth has photos from all around.</span>
-          <span class="choice-stock" id="spStock">Counting...</span>
+        <button class="choice-card" id="chooseCar" type="button">
+          <strong>Carious teeth</strong>
+          <span class="choice-text">Cavities of every class: chewing pits, between teeth, at the gumline. Every tooth has photos from all around.</span>
+          <span class="choice-stock" id="carStock">Counting...</span>
+        </button>
+        <button class="choice-card" id="chooseOth" type="button">
+          <strong>Other teeth with something to see</strong>
+          <span class="choice-text">Tartar, extra roots, odd shapes, old fillings and more. Every tooth has photos from all around.</span>
+          <span class="choice-stock" id="othStock">Counting...</span>
         </button>
       </div>
       <p class="home-footnote">You can mix both in one pre-order. Everything you add lands in Your list.</p>
@@ -165,7 +171,7 @@
 
     <section class="catalog-view hidden" id="spView">
       <div class="catalog-heading">
-        <div><h1>Choose a category</h1><p>Each tooth in these categories has its own photos from every angle.</p></div>
+        <div><h1 id="spTitle">Choose a category</h1><p id="spDesc">Each tooth in these categories has its own photos from every angle.</p></div>
       </div>
       <div class="cat-grid" id="catGrid"></div>
     </section>
@@ -263,7 +269,8 @@
       <p class="list-total" id="listTotal"></p>
       <div class="list-actions">
         <button class="secondary-btn" id="listAddStd" type="button"><span>Add standard teeth</span></button>
-        <button class="secondary-btn" id="listAddSp" type="button"><span>Add a special case</span></button>
+        <button class="secondary-btn" id="listAddCar" type="button"><span>Add carious teeth</span></button>
+        <button class="secondary-btn" id="listAddOth" type="button"><span>Add other teeth</span></button>
       </div>
       <button class="primary-btn" id="listOrder" type="button"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg><span>Pre-order</span></button>
       <button class="mini-btn" id="listClear" type="button">Clear list</button>
@@ -362,7 +369,7 @@
   </div>
   <div class="added-note hidden" id="addedNote" role="status">
     <span id="addedText">Added to your list.</span>
-    <button type="button" id="addedOther">Add a special case</button>
+    <button type="button" id="addedOther">Add carious teeth</button>
     <button type="button" id="addedView">View list</button>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
