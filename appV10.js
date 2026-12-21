@@ -295,6 +295,7 @@
 
   function priceLabel(tooth) {
     if (tooth.status === "marked_sold") return "Sold out";
+    if (tooth.status === "reserved") return "Reserved";
     if (tooth.price == null) return tooth.status === "sold_copy" ? "Sold" : "Price on request";
     return formatPeso(tooth.price);
   }
@@ -313,7 +314,19 @@
     return /\.heic$/i.test(path) ? "image/heic" : "image/jpeg";
   }
 
+  // Library folder mode: files are fetched one by one from Library/ on demand.
+  function folderUrl(path) {
+    const base = state.folderBase || "Library/";
+    const v = state.manifest && state.manifest.version ? `?v=${state.manifest.version}` : "";
+    return base + path.split("/").map(encodeURIComponent).join("/") + v;
+  }
+
   async function readBlob(path) {
+    if (state.source === "folder") {
+      const response = await fetch(folderUrl(path));
+      if (!response.ok) throw new Error(`Not found: ${path} (${response.status})`);
+      return new Blob([await response.arrayBuffer()], { type: mimeFor(path) });
+    }
     const entry = state.zip && state.zip.file(state.prefix + path);
     if (!entry) throw new Error(`Not found in ${LIBRARY_ZIP}: ${path}`);
     const data = await entry.async("arraybuffer");
@@ -321,6 +334,7 @@
   }
 
   function getRawUrl(path) {
+    if (state.source === "folder") return Promise.resolve(folderUrl(path));
     if (!state.raw.has(path)) {
       const promise = readBlob(path)
         .then((blob) => URL.createObjectURL(blob))
@@ -425,12 +439,14 @@
   function makeToothCard(tooth) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = `tooth-card${tooth.status === "marked_sold" ? " is-sold" : ""}`;
-    button.setAttribute("aria-label", `Inspect ${tooth.name}${tooth.status === "marked_sold" ? ", sold out" : ""}`);
-    if (tooth.status === "marked_sold") {
+    const off = tooth.status === "marked_sold" || tooth.status === "reserved";
+    const offWord = tooth.status === "reserved" ? "Reserved" : "Sold out";
+    button.className = `tooth-card${off ? " is-sold" : ""}`;
+    button.setAttribute("aria-label", `Inspect ${tooth.name}${off ? ", " + offWord.toLowerCase() : ""}`);
+    if (off) {
       const marker = document.createElement("span");
       marker.className = "sold-mark";
-      marker.textContent = "Sold out";
+      marker.textContent = offWord;
       button.append(marker);
     }
     const imageWrap = document.createElement("span");
@@ -848,7 +864,7 @@
     });
     $("catChips").replaceChildren(...chips);
     const filtered = only === "all" ? all : all.filter((t) => t.typeLetter === only);
-    const main = filtered.filter((t) => t.status === "available" || t.status === "marked_sold").sort((a, b) => a.number - b.number);
+    const main = filtered.filter((t) => t.status === "available" || t.status === "marked_sold" || t.status === "reserved").sort((a, b) => a.number - b.number);
     const sold = filtered.filter((t) => t.status === "sold_copy").sort((a, b) => a.number - b.number || (a.romanIndex || 0) - (b.romanIndex || 0));
     $("catalogTitle").textContent = cat.title;
     $("catalogSubtitle").textContent = `${cat.term}. ${main.filter((t) => t.status === "available").length} available specimens`;
@@ -1488,7 +1504,7 @@
     $("stageName").textContent = tooth.name;
     $("stageType").textContent = `${(TYPE_INFO[tooth.typeLetter] || {}).label || tooth.type || "Tooth"} specimen`;
     $("stageCounter").textContent = tooth.soldOutCopy ? "Archived sold copy" : "Specimen detail";
-    $("stageStatus").textContent = tooth.status === "marked_sold" || tooth.status === "sold_copy" ? "Sold out" : "Available";
+    $("stageStatus").textContent = tooth.status === "reserved" ? "Reserved" : tooth.status === "marked_sold" || tooth.status === "sold_copy" ? "Sold out" : "Available";
     $("stageStatus").classList.toggle("sold", tooth.status !== "available");
     $("stagePrice").textContent = priceLabel(tooth);
     updatePreorderButton(tooth);
@@ -1547,7 +1563,7 @@
   function updatePreorderButton(tooth) {
     const inList = cart.some((l) => l.key === `sp-${tooth.name}`);
     $("preorderButton").disabled = tooth.status !== "available" || inList;
-    $("preorderLabel").textContent = tooth.status !== "available" ? "Sold out" : inList ? "In your list" : "Add to list";
+    $("preorderLabel").textContent = tooth.status === "reserved" ? "Reserved" : tooth.status !== "available" ? "Sold out" : inList ? "In your list" : "Add to list";
   }
 
   function toLocalDate(date) {
@@ -1574,6 +1590,16 @@
       li.textContent = text;
       return li;
     }));
+    if (!pre.lastContact) {
+      try {
+        const saved = JSON.parse(localStorage.getItem("rectooth.contact") || "null");
+        if (saved && typeof saved === "object") {
+          pre.lastNick = String(saved.nick || "").slice(0, 40);
+          pre.lastContactType = String(saved.type || pre.lastContactType);
+          pre.lastContact = String(saved.name || "").slice(0, 60);
+        }
+      } catch (error) { /* storage unavailable: start empty */ }
+    }
     $("preNick").value = pre.lastNick;
     $("preContactType").value = pre.lastContactType;
     $("preContact").value = pre.lastContact;
@@ -1965,7 +1991,7 @@
     const sent = state === "sent", sending = state === "sending", failed = state === "failed";
     $("sendTitle").textContent = sent ? "Your pre-order was sent" : sending ? "Sending your pre-order..." : "We could not send it automatically";
     $("sendMsg").textContent = sent
-      ? "The seller received it. Keep your order code."
+      ? `The seller received it and will reply on ${(pre.lastOrder && pre.lastOrder.contactType) || "your chosen app"}. Keep your order code to check it later.`
       : sending ? "Please wait a moment."
       : "Try again, or send it in chat using the steps below.";
     $("fallbackSteps").classList.toggle("hidden", !failed);
@@ -2006,6 +2032,7 @@
             priceNote: o.data.priceNote,
             summary: o.data.summary,
             items: JSON.stringify(o.data.items),
+            website: $("preWebsite") ? $("preWebsite").value : "",
             message: o.text
           })
         });
@@ -2108,7 +2135,88 @@
     pre.lastNick = nick;
     pre.lastContactType = contactType;
     pre.lastContact = contactName;
+    try { localStorage.setItem("rectooth.contact", JSON.stringify({ nick, type: contactType, name: contactName })); } catch (error) { /* ignore */ }
     showPreorderResult({ nick, contact: `${contactType} - ${contactName}`, contactType, contactName, place, when });
+  });
+
+  /* ---------- Live stock and order status (Apps Script, read by script tag) ---------- */
+
+  const endpointReady = () => !!CONFIG.orderEndpoint && !/PASTE_|YOUR_/i.test(CONFIG.orderEndpoint);
+
+  function jsonp(params, timeoutMs = 7000) {
+    return new Promise((resolve, reject) => {
+      if (!endpointReady()) return reject(new Error("orderEndpoint is not set"));
+      const cb = "rtcb" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+      const script = document.createElement("script");
+      const timer = setTimeout(() => finish(reject, new Error("timeout")), timeoutMs);
+      function finish(fn, value) { clearTimeout(timer); delete window[cb]; script.remove(); fn(value); }
+      window[cb] = (data) => finish(resolve, data);
+      script.onerror = () => finish(reject, new Error("script error"));
+      const url = CONFIG.orderEndpoint;
+      script.src = url + (url.includes("?") ? "&" : "?") + new URLSearchParams(Object.assign({}, params, { callback: cb }));
+      document.head.appendChild(script);
+    });
+  }
+
+  // Counts and prices from the Sheet replace the ones in the library file. Any failure keeps the library file's values.
+  function applyLive(data) {
+    if (!data || !data.ok || !data.std) return;
+    state.live = data;
+    const next = new Map(state.stdMap || []);
+    Object.keys(data.std).forEach((key) => {
+      const row = data.std[key], n = Number(key), old = next.get(n) || {};
+      next.set(n, Object.assign({}, old, { count: Number(row.available) || 0, price: row.price == null ? (old.price == null ? null : old.price) : Number(row.price) }));
+    });
+    state.stdMap = next;
+    const reserved = new Set((data.reservedTeeth || []).map(String));
+    ((state.manifest && state.manifest.teeth) || []).forEach((t) => {
+      if (t.baseStatus === undefined) t.baseStatus = t.status;
+      t.status = t.baseStatus === "available" && reserved.has(t.name) ? "reserved" : t.baseStatus;
+    });
+  }
+
+  async function refreshLive() {
+    if (!endpointReady() || !state.manifest) return;
+    try {
+      applyLive(await jsonp({ action: "stock" }));
+      state.liveAt = Date.now();
+      pruneCart();
+      refreshViews();
+    } catch (error) {
+      console.warn("Live stock unavailable, using the library file:", error.message);
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && state.liveAt && Date.now() - state.liveAt > 60000) refreshLive();
+  });
+
+  const STATUS_WORDS = {
+    Pending: "Pending. The seller has your pre-order and will message you soon.",
+    Confirmed: "Confirmed. The seller has confirmed your pick-up.",
+    Done: "Done. Thank you for your order.",
+    Cancelled: "Cancelled. Send a new pre-order if you still need the teeth."
+  };
+
+  $("lookupForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const out = $("lookupOut");
+    const id = $("lookupId").value.trim().toUpperCase();
+    out.classList.remove("hidden");
+    if (!/^RT-[A-Z0-9]{4,12}$/.test(id)) { out.textContent = "That does not look like an order code. It starts with RT- and has 5 characters after it."; return; }
+    if (!endpointReady()) { out.textContent = "Order lookup is not available right now."; return; }
+    out.textContent = "Checking...";
+    $("lookupButton").disabled = true;
+    try {
+      const data = await jsonp({ action: "status", id });
+      if (data && data.ok && data.found) out.textContent = `${id}: ${STATUS_WORDS[data.status] || data.status}`;
+      else if (data && data.ok) out.textContent = `No order found for ${id}. Closed orders disappear about a week after they finish.`;
+      else out.textContent = "Too many checks just now. Please try again in a while.";
+    } catch (error) {
+      out.textContent = "Could not check right now. Please try again in a moment.";
+    } finally {
+      $("lookupButton").disabled = false;
+    }
   });
 
   /* ---------- Loading Library.zip ---------- */
@@ -2139,6 +2247,33 @@
     return `Downloading library… ${(received / 1048576).toFixed(1)} MB`;
   }
 
+  // Fetches Library/manifest.json. Returns null when the folder is not in the repo (older zip setup).
+  async function fetchFolderManifest() {
+    const base = (window.RECTOOTH_CONFIG && window.RECTOOTH_CONFIG.libraryFolder) || "Library/";
+    try {
+      const response = await fetch(`${base}manifest.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!response.ok) return null;
+      const manifest = await response.json();
+      return manifest && Array.isArray(manifest.teeth) ? { manifest, base } : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function checkSchema(manifest) {
+    if (!manifest || !Array.isArray(manifest.teeth)) throw new Error("manifest does not contain a teeth array");
+    if (Number(manifest.schema) > 3) {
+      showToast(`Library schema ${manifest.schema} is newer than this site supports.`);
+    } else if (![1, 2, 3].includes(Number(manifest.schema))) {
+      throw new Error(`unsupported library schema: ${manifest.schema}`);
+    }
+  }
+
+  function applyManifest(manifest) {
+    state.manifest = manifest;
+    state.stdMap = new Map((manifest.standard || []).map((r) => [Number(r.number), { count: Number(r.count) || 0, price: r.price == null ? null : Number(r.price), type: r.type }]));
+  }
+
   async function loadLibrary() {
     if (state.loading) return;
     state.loading = true;
@@ -2153,6 +2288,24 @@
       setLoaderStatus(secs < 20 ? `Connecting to the library... ${secs} s` : `Still connecting... ${secs} s. This can take a while on a slow connection.`);
     }, 1000);
     try {
+      const folder = await fetchFolderManifest();
+      if (folder) {
+        gotBytes = true;
+        checkSchema(folder.manifest);
+        if (!stage.classList.contains("hidden")) closeStage();
+        releaseUrls();
+        state.zip = null;
+        state.source = "folder";
+        state.folderBase = folder.base;
+        applyManifest(folder.manifest);
+        setLoaderStatus("Setting out the specimens...");
+        pruneCart();
+        refreshViews();
+        hideLoader();
+        refreshLive();
+        return;
+      }
+      // Older setup: one Library.zip.
       if (!window.JSZip) throw new Error("JSZip has not loaded");
       const buffer = await downloadZip((received, total) => {
         gotBytes = true;
@@ -2171,24 +2324,20 @@
       const prefix = manifestEntry.name.slice(0, manifestEntry.name.length - "manifest.json".length);
       const manifest = JSON.parse(await manifestEntry.async("string"));
 
-      if (!manifest || !Array.isArray(manifest.teeth)) throw new Error("manifest does not contain a teeth array");
-      if (Number(manifest.schema) > 2) {
-        showToast(`Library schema ${manifest.schema} is newer than this site supports.`);
-      } else if (![1, 2].includes(Number(manifest.schema))) {
-        throw new Error(`unsupported library schema: ${manifest.schema}`);
-      }
+      checkSchema(manifest);
 
       // Each load is a complete snapshot. Nothing is merged with the previous library.
       if (!stage.classList.contains("hidden")) closeStage();
       releaseUrls();
       state.zip = zip;
+      state.source = "zip";
       state.prefix = prefix;
-      state.manifest = manifest;
-      state.stdMap = new Map((manifest.standard || []).map((r) => [Number(r.number), { count: Number(r.count) || 0, price: r.price == null ? null : Number(r.price), type: r.type }]));
+      applyManifest(manifest);
       setLoaderStatus("Setting out the specimens...");
       pruneCart();
       refreshViews();
       hideLoader();
+      refreshLive();
     } catch (error) {
       console.error(error);
       if (state.manifest) {
@@ -2197,7 +2346,7 @@
       } else {
         $("totalCount").textContent = "Library unavailable";
         showLoaderError();
-        showToast(`Could not load ${LIBRARY_ZIP}. Check that it is in the repo root.`);
+        showToast("Could not load the library. Check that the Library folder is in the repo root.");
         $("typeGrid").querySelectorAll(".type-count").forEach(el => { el.textContent = "Library unavailable"; });
       }
     } finally {
