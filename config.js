@@ -5,6 +5,14 @@ window.RECTOOTH_CONFIG = {
   //   https://m.me/1234567890        (numeric page ID)
   messengerLink: "https://m.me/YOUR_MESSENGER_USERNAME",
 
+  // Paste your Google Apps Script "Web app URL" here (see Code.gs setup steps).
+  // Pre-orders are emailed to you through it. The Messenger link above is only
+  // used as a backup if sending fails.
+  orderEndpoint: "PASTE_YOUR_APPS_SCRIPT_URL_HERE",
+
+  // Folder in the repo root that holds manifest.json and one folder per tooth (exported by the app).
+  libraryFolder: "Library/",
+
   currencySymbol: "\u20B1",
 
   // Adds a short Filipino version to the pre-order message.
@@ -13,10 +21,11 @@ window.RECTOOTH_CONFIG = {
   // Shown in the "Important information" box on the pre-order form.
   preorderNotes: [
     "A pre-order only reserves the teeth on your list. Nothing is paid on this site.",
+    "Your name and contact are used only to arrange your meetup. They are removed from the seller's order list about a week after your order is closed.",
     "Choose a pick-up date and time. Pre-orders without them cannot be confirmed.",
-    "Send the copied message in chat. It lists everything in your pre-order, and the seller confirms the numbers and total.",
+    "Your pre-order is sent to the seller automatically when you tap Pre-order. It lists everything in your pre-order, and the seller confirms the numbers and total.",
     "Meetups happen in public places near Mendiola or Recto. The seller may suggest another place or time.",
-    "A map pin is optional. It is only shared through the message and image you send in chat."
+    "A map pin is optional. It is only shared as a map link in your pre-order message."
   ],
 
   // Map used for the optional meetup pin (Sampaloc, near Mendiola and Recto).
