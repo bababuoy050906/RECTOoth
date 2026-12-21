@@ -2383,5 +2383,50 @@
     if (event.key === "ArrowLeft") moveCarousel(-1);
   });
 
+  /* browser Back button: every opened screen or panel gets one history entry,
+     so Back closes it instead of leaving the site */
+  (function backButton() {
+    if (!window.history || !history.pushState) return;
+    let pushed = 0, waiting = false, timer = 0;
+    const open = (el) => el && !el.classList.contains("hidden");
+    const needed = () => {
+      let n = 0;
+      if (open(catalogView)) n += 2; else if (open(stdView) || open(spView)) n += 1;
+      if (open($("listModal"))) n++;
+      if (open($("preorderModal"))) n++;
+      if (open(stage)) n++;
+      if (chart.open) n++;
+      return n;
+    };
+    function sync() {
+      timer = 0;
+      if (waiting) return;
+      const want = needed();
+      if (want > pushed) {
+        while (pushed < want) { pushed++; history.pushState({ rt: pushed }, ""); }
+      } else if (want < pushed) {
+        waiting = true;
+        history.go(want - pushed);
+      }
+    }
+    const schedule = () => { if (!timer) timer = setTimeout(sync, 0); };
+    window.addEventListener("popstate", (event) => {
+      if (waiting) { waiting = false; pushed = (event.state && event.state.rt) || 0; schedule(); return; }
+      const depth = (event.state && event.state.rt) || 0;
+      if (depth >= pushed && pushed > 0) { pushed = depth; schedule(); return; }
+      pushed = depth;
+      if (open($("preorderModal"))) closePreorder();
+      else if (open(stage)) closeStage();
+      else if (open($("listModal"))) closeList();
+      else if (chart.open) closeChart();
+      else if (open(catalogView)) showGroup(state.group || "carious");
+      else if (open(stdView) || open(spView)) showHome();
+      schedule();
+    });
+    const observer = new MutationObserver(schedule);
+    [homeView, stdView, spView, catalogView, stage, $("listModal"), $("preorderModal"), $("chartLayer")]
+      .forEach((el) => el && observer.observe(el, { attributes: true, attributeFilter: ["class"] }));
+  })();
+
   loadLibrary();
 })();
