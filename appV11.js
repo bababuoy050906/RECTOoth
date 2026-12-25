@@ -2165,7 +2165,17 @@
     const next = new Map(state.stdMap || []);
     Object.keys(data.std).forEach((key) => {
       const row = data.std[key], n = Number(key), old = next.get(n) || {};
-      next.set(n, Object.assign({}, old, { count: Number(row.available) || 0, price: row.price == null ? (old.price == null ? null : old.price) : Number(row.price) }));
+      const sheetEdited = row.edited == null ? null : Number(row.edited);
+      const sheetPrice = row.price == null ? null : Number(row.price);
+      if (old.changed != null && sheetEdited != null && old.changed > sheetEdited) {
+        // The library was edited after the Sheet, so the library's count and price win.
+        // Teeth held in open orders still come off, because only the Sheet knows about those.
+        const libCount = old.libCount == null ? old.count : old.libCount;
+        const libPrice = old.libPrice == null ? sheetPrice : old.libPrice;
+        next.set(n, Object.assign({}, old, { count: Math.max(0, (Number(libCount) || 0) - (Number(row.reserved) || 0)), price: libPrice }));
+      } else {
+        next.set(n, Object.assign({}, old, { count: Number(row.available) || 0, price: sheetPrice == null ? (old.libPrice == null ? old.price : old.libPrice) : sheetPrice }));
+      }
     });
     state.stdMap = next;
     const reserved = new Set((data.reservedTeeth || []).map(String));
@@ -2271,7 +2281,12 @@
 
   function applyManifest(manifest) {
     state.manifest = manifest;
-    state.stdMap = new Map((manifest.standard || []).map((r) => [Number(r.number), { count: Number(r.count) || 0, price: r.price == null ? null : Number(r.price), type: r.type }]));
+    // libCount and libPrice stay as the library says, so every live refresh starts from them again.
+    // changed is when the owner last edited this number in the app (ms), if ever.
+    state.stdMap = new Map((manifest.standard || []).map((r) => {
+      const count = Number(r.count) || 0, price = r.price == null ? null : Number(r.price);
+      return [Number(r.number), { count, price, type: r.type, libCount: count, libPrice: price, changed: r.changed == null ? null : Number(r.changed) }];
+    }));
   }
 
   async function loadLibrary() {
