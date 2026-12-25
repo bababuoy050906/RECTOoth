@@ -1,0 +1,399 @@
+{
+  "app" : "Tooth Library",
+  "counts" : {
+    "available" : 1,
+    "markedSold" : 1,
+    "originals" : 2,
+    "soldOutCopies" : 1
+  },
+  "currency" : "PHP",
+  "exportedAt" : "2026-12-25T13:30:13Z",
+  "root" : "Library",
+  "schema" : 3,
+  "soldOutFolder" : "SoldOut",
+  "standard" : [
+    {
+      "count" : 14,
+      "number" : 12,
+      "price" : 200,
+      "type" : "i",
+      "typeName" : "Incisors"
+    },
+    {
+      "count" : 14,
+      "number" : 11,
+      "price" : 200,
+      "type" : "i",
+      "typeName" : "Incisors"
+    },
+    {
+      "count" : 0,
+      "number" : 21,
+      "price" : null,
+      "type" : "i",
+      "typeName" : "Incisors"
+    },
+    {
+      "count" : 0,
+      "number" : 22,
+      "price" : null,
+      "type" : "i",
+      "typeName" : "Incisors"
+    },
+    {
+      "count" : 0,
+      "number" : 42,
+      "price" : null,
+      "type" : "i",
+      "typeName" : "Incisors"
+    },
+    {
+      "count" : 0,
+      "number" : 41,
+      "price" : null,
+      "type" : "i",
+      "typeName" : "Incisors"
+    },
+    {
+      "count" : 0,
+      "number" : 31,
+      "price" : null,
+      "type" : "i",
+      "typeName" : "Incisors"
+    },
+    {
+      "count" : 0,
+      "number" : 32,
+      "price" : null,
+      "type" : "i",
+      "typeName" : "Incisors"
+    },
+    {
+      "count" : 0,
+      "number" : 18,
+      "price" : null,
+      "type" : "m",
+      "typeName" : "Molars"
+    },
+    {
+      "count" : 0,
+      "number" : 17,
+      "price" : null,
+      "type" : "m",
+      "typeName" : "Molars"
+    },
+    {
+      "count" : 0,
+      "number" : 16,
+      "price" : null,
+      "type" : "m",
+      "typeName" : "Molars"
+    },
+    {
+      "count" : 0,
+      "number" : 26,
+      "price" : null,
+      "type" : "m",
+      "typeName" : "Molars"
+    },
+    {
+      "count" : 0,
+      "number" : 27,
+      "price" : null,
+      "type" : "m",
+      "typeName" : "Molars"
+    },
+    {
+      "count" : 0,
+      "number" : 28,
+      "price" : null,
+      "type" : "m",
+      "typeName" : "Molars"
+    },
+    {
+      "count" : 0,
+      "number" : 48,
+      "price" : null,
+      "type" : "m",
+      "typeName" : "Molars"
+    },
+    {
+      "count" : 0,
+      "number" : 47,
+      "price" : null,
+      "type" : "m",
+      "typeName" : "Molars"
+    },
+    {
+      "count" : 0,
+      "number" : 46,
+      "price" : null,
+      "type" : "m",
+      "typeName" : "Molars"
+    },
+    {
+      "count" : 0,
+      "number" : 36,
+      "price" : null,
+      "type" : "m",
+      "typeName" : "Molars"
+    },
+    {
+      "count" : 0,
+      "number" : 37,
+      "price" : null,
+      "type" : "m",
+      "typeName" : "Molars"
+    },
+    {
+      "count" : 0,
+      "number" : 38,
+      "price" : null,
+      "type" : "m",
+      "typeName" : "Molars"
+    },
+    {
+      "count" : 0,
+      "number" : 15,
+      "price" : null,
+      "type" : "p",
+      "typeName" : "Premolars"
+    },
+    {
+      "count" : 0,
+      "number" : 14,
+      "price" : null,
+      "type" : "p",
+      "typeName" : "Premolars"
+    },
+    {
+      "count" : 0,
+      "number" : 24,
+      "price" : null,
+      "type" : "p",
+      "typeName" : "Premolars"
+    },
+    {
+      "count" : 0,
+      "number" : 25,
+      "price" : null,
+      "type" : "p",
+      "typeName" : "Premolars"
+    },
+    {
+      "count" : 0,
+      "number" : 45,
+      "price" : null,
+      "type" : "p",
+      "typeName" : "Premolars"
+    },
+    {
+      "count" : 0,
+      "number" : 44,
+      "price" : null,
+      "type" : "p",
+      "typeName" : "Premolars"
+    },
+    {
+      "count" : 0,
+      "number" : 34,
+      "price" : null,
+      "type" : "p",
+      "typeName" : "Premolars"
+    },
+    {
+      "count" : 0,
+      "number" : 35,
+      "price" : null,
+      "type" : "p",
+      "typeName" : "Premolars"
+    },
+    {
+      "count" : 0,
+      "number" : 13,
+      "price" : null,
+      "type" : "c",
+      "typeName" : "Canines"
+    },
+    {
+      "count" : 0,
+      "number" : 23,
+      "price" : null,
+      "type" : "c",
+      "typeName" : "Canines"
+    },
+    {
+      "count" : 0,
+      "number" : 43,
+      "price" : null,
+      "type" : "c",
+      "typeName" : "Canines"
+    },
+    {
+      "count" : 0,
+      "number" : 33,
+      "price" : null,
+      "type" : "c",
+      "typeName" : "Canines"
+    }
+  ],
+  "teeth" : [
+    {
+      "base" : "i1",
+      "bottom" : [
+        "i1/i1b1.jpg",
+        "i1/i1b2.jpg",
+        "i1/i1b3.jpg",
+        "i1/i1b4.jpg",
+        "i1/i1b5.jpg",
+        "i1/i1b6.jpg"
+      ],
+      "category" : "class1",
+      "categoryTitle" : "Decay in chewing pits (Class I caries)",
+      "copyOf" : null,
+      "files" : [
+        "i1p.jpg",
+        "i1t1.jpg",
+        "i1t2.jpg",
+        "i1t3.jpg",
+        "i1t4.jpg",
+        "i1t5.jpg",
+        "i1t6.jpg",
+        "i1b1.jpg",
+        "i1b2.jpg",
+        "i1b3.jpg",
+        "i1b4.jpg",
+        "i1b5.jpg",
+        "i1b6.jpg",
+        "i1th.jpg"
+      ],
+      "folder" : "i1",
+      "modified" : 1798172809,
+      "name" : "i1",
+      "number" : 1,
+      "preview" : "i1/i1p.jpg",
+      "price" : null,
+      "roman" : null,
+      "romanIndex" : null,
+      "soldOut" : false,
+      "soldOutCopy" : false,
+      "status" : "available",
+      "thumbnail" : "i1/i1th.jpg",
+      "top" : [
+        "i1/i1t1.jpg",
+        "i1/i1t2.jpg",
+        "i1/i1t3.jpg",
+        "i1/i1t4.jpg",
+        "i1/i1t5.jpg",
+        "i1/i1t6.jpg"
+      ],
+      "type" : "Incisors",
+      "typeLetter" : "i"
+    },
+    {
+      "base" : "m1",
+      "bottom" : [
+        "m1/m1b1.jpg",
+        "m1/m1b2.jpg",
+        "m1/m1b3.jpg",
+        "m1/m1b4.jpg",
+        "m1/m1b5.jpg",
+        "m1/m1b6.jpg"
+      ],
+      "category" : "class2",
+      "categoryTitle" : "Decay between back teeth (Class II caries)",
+      "copyOf" : null,
+      "files" : [
+        "m1p.jpg",
+        "m1t1.jpg",
+        "m1t2.jpg",
+        "m1t3.jpg",
+        "m1t4.jpg",
+        "m1t5.jpg",
+        "m1t6.jpg",
+        "m1b1.jpg",
+        "m1b2.jpg",
+        "m1b3.jpg",
+        "m1b4.jpg",
+        "m1b5.jpg",
+        "m1b6.jpg",
+        "m1th.jpg"
+      ],
+      "folder" : "m1",
+      "modified" : 1798173126,
+      "name" : "m1",
+      "number" : 1,
+      "preview" : "m1/m1p.jpg",
+      "price" : null,
+      "roman" : null,
+      "romanIndex" : null,
+      "soldOut" : true,
+      "soldOutCopy" : false,
+      "status" : "marked_sold",
+      "thumbnail" : "m1/m1th.jpg",
+      "top" : [
+        "m1/m1t1.jpg",
+        "m1/m1t2.jpg",
+        "m1/m1t3.jpg",
+        "m1/m1t4.jpg",
+        "m1/m1t5.jpg",
+        "m1/m1t6.jpg"
+      ],
+      "type" : "Molars",
+      "typeLetter" : "m"
+    },
+    {
+      "base" : "m1",
+      "bottom" : [
+        "SoldOut/m1I/m1Ib1.jpg",
+        "SoldOut/m1I/m1Ib2.jpg",
+        "SoldOut/m1I/m1Ib3.jpg",
+        "SoldOut/m1I/m1Ib4.jpg",
+        "SoldOut/m1I/m1Ib5.jpg",
+        "SoldOut/m1I/m1Ib6.jpg"
+      ],
+      "category" : "class2",
+      "categoryTitle" : "Decay between back teeth (Class II caries)",
+      "copyOf" : "m1",
+      "files" : [
+        "m1Ip.jpg",
+        "m1It1.jpg",
+        "m1It2.jpg",
+        "m1It3.jpg",
+        "m1It4.jpg",
+        "m1It5.jpg",
+        "m1It6.jpg",
+        "m1Ib1.jpg",
+        "m1Ib2.jpg",
+        "m1Ib3.jpg",
+        "m1Ib4.jpg",
+        "m1Ib5.jpg",
+        "m1Ib6.jpg",
+        "m1Ith.jpg"
+      ],
+      "folder" : "SoldOut/m1I",
+      "modified" : 1798173126,
+      "name" : "m1I",
+      "number" : 1,
+      "preview" : "SoldOut/m1I/m1Ip.jpg",
+      "price" : null,
+      "roman" : "I",
+      "romanIndex" : 1,
+      "soldOut" : true,
+      "soldOutCopy" : true,
+      "status" : "sold_copy",
+      "thumbnail" : "SoldOut/m1I/m1Ith.jpg",
+      "top" : [
+        "SoldOut/m1I/m1It1.jpg",
+        "SoldOut/m1I/m1It2.jpg",
+        "SoldOut/m1I/m1It3.jpg",
+        "SoldOut/m1I/m1It4.jpg",
+        "SoldOut/m1I/m1It5.jpg",
+        "SoldOut/m1I/m1It6.jpg"
+      ],
+      "type" : "Molars",
+      "typeLetter" : "m"
+    }
+  ],
+  "version" : 1798205413
+}
