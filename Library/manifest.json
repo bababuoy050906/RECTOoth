@@ -7,20 +7,20 @@
     "soldOutCopies" : 1
   },
   "currency" : "PHP",
-  "exportedAt" : "2026-12-25T13:30:13Z",
+  "exportedAt" : "2026-12-27T03:24:25Z",
   "root" : "Library",
   "schema" : 3,
   "soldOutFolder" : "SoldOut",
   "standard" : [
     {
-      "count" : 14,
+      "count" : 0,
       "number" : 12,
       "price" : 200,
       "type" : "i",
       "typeName" : "Incisors"
     },
     {
-      "count" : 14,
+      "count" : 100,
       "number" : 11,
       "price" : 200,
       "type" : "i",
@@ -272,7 +272,7 @@
       "name" : "i1",
       "number" : 1,
       "preview" : "i1/i1p.jpg",
-      "price" : null,
+      "price" : 250,
       "roman" : null,
       "romanIndex" : null,
       "soldOut" : false,
@@ -395,5 +395,5 @@
       "typeLetter" : "m"
     }
   ],
-  "version" : 1798205413
+  "version" : 1798341865
 }

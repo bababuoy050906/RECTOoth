@@ -8,7 +8,7 @@ window.RECTOOTH_CONFIG = {
   // Paste your Google Apps Script "Web app URL" here (see Code.gs setup steps).
   // Pre-orders are emailed to you through it. The Messenger link above is only
   // used as a backup if sending fails.
-  orderEndpoint: "https://script.google.com/macros/s/AKfycbwGSpFj9rpL3ae7CUDfz_yWyPCWW7wetap3KPFhAtce8tbY3Hra9_ik-Dc-Macs74fqGw/exec",
+  orderEndpoint: "https://script.google.com/macros/s/AKfycbxfYxhbp1B7fGIN0QpIB4BkZgSn05qxwngzGq0r8-Rk4N3Ygipl8o0L86jgHm0RHLP3/exec",
 
   // Folder in the repo root that holds manifest.json and one folder per tooth (exported by the app).
   libraryFolder: "Library/",
