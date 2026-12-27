@@ -2158,23 +2158,33 @@
     });
   }
 
-  // Counts and prices from the Sheet replace the ones in the library file. Any failure keeps the library file's values.
+  // The app's library is the base. After each library update the Sheet copies its standard counts and prices once,
+  // then orders and the moderator's edits change the Sheet. So:
+  //  - the Sheet has copied this same library (or a newer one): its numbers run the site;
+  //  - the Sheet has not copied this library yet: the library's numbers run the site, until it does;
+  //  - an older Sheet script that sends no library code: the Sheet's numbers run the site, as before.
+  // Teeth held in open orders always come off, because only the Sheet knows about those.
+  function sheetIsCurrent(data) {
+    const lib = data && data.lib;
+    if (!lib) return true;
+    if (!lib.key || !state.libKey) return true;
+    return lib.key === state.libKey.key || Number(lib.at) > state.libKey.at;
+  }
+
   function applyLive(data) {
     if (!data || !data.ok || !data.std) return;
     state.live = data;
+    const useSheet = sheetIsCurrent(data);
     const next = new Map(state.stdMap || []);
     Object.keys(data.std).forEach((key) => {
       const row = data.std[key], n = Number(key), old = next.get(n) || {};
-      const sheetEdited = row.edited == null ? null : Number(row.edited);
       const sheetPrice = row.price == null ? null : Number(row.price);
-      if (old.changed != null && sheetEdited != null && old.changed > sheetEdited) {
-        // The library was edited after the Sheet, so the library's count and price win.
-        // Teeth held in open orders still come off, because only the Sheet knows about those.
-        const libCount = old.libCount == null ? old.count : old.libCount;
-        const libPrice = old.libPrice == null ? sheetPrice : old.libPrice;
-        next.set(n, Object.assign({}, old, { count: Math.max(0, (Number(libCount) || 0) - (Number(row.reserved) || 0)), price: libPrice }));
+      const libCount = old.libCount == null ? old.count : old.libCount;
+      const libPrice = old.libPrice == null ? null : old.libPrice;
+      if (useSheet) {
+        next.set(n, Object.assign({}, old, { count: Number(row.available) || 0, price: sheetPrice == null ? libPrice : sheetPrice }));
       } else {
-        next.set(n, Object.assign({}, old, { count: Number(row.available) || 0, price: sheetPrice == null ? (old.libPrice == null ? old.price : old.libPrice) : sheetPrice }));
+        next.set(n, Object.assign({}, old, { count: Math.max(0, (Number(libCount) || 0) - (Number(row.reserved) || 0)), price: libPrice }));
       }
     });
     state.stdMap = next;
@@ -2185,10 +2195,18 @@
     });
   }
 
+  // The full web address of manifest.json, so the Sheet knows where to read the library from.
+  function libraryAddress() {
+    try {
+      const base = (window.RECTOOTH_CONFIG && window.RECTOOTH_CONFIG.libraryFolder) || "Library/";
+      return new URL(base + "manifest.json", document.baseURI).href;
+    } catch (error) { return ""; }
+  }
+
   async function refreshLive() {
     if (!endpointReady() || !state.manifest) return;
     try {
-      applyLive(await jsonp({ action: "stock" }));
+      applyLive(await jsonp({ action: "stock", lib: libraryAddress() }));
       state.liveAt = Date.now();
       pruneCart();
       refreshViews();
@@ -2279,13 +2297,28 @@
     }
   }
 
+  // One short code for a library: when it was exported plus a fingerprint of its standard counts and prices.
+  // The Sheet builds the same code from the same file (see libKey_ in Code.gs), so both can tell if they are
+  // looking at the same library.
+  function libraryKey(manifest) {
+    const at = Number(manifest.version) || Math.floor(Date.parse(manifest.exportedAt) / 1000) || 0;
+    const text = (manifest.standard || []).map((r) => [
+      Number(r.number) || 0,
+      Math.max(0, Math.floor(Number(r.count) || 0)),
+      Number(r.price) > 0 ? Number(r.price) : 0
+    ]).sort((a, b) => a[0] - b[0]).map((r) => r.join(":")).join("|");
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return { at, key: at + "-" + h.toString(36) };
+  }
+
   function applyManifest(manifest) {
     state.manifest = manifest;
+    state.libKey = libraryKey(manifest);
     // libCount and libPrice stay as the library says, so every live refresh starts from them again.
-    // changed is when the owner last edited this number in the app (ms), if ever.
     state.stdMap = new Map((manifest.standard || []).map((r) => {
       const count = Number(r.count) || 0, price = r.price == null ? null : Number(r.price);
-      return [Number(r.number), { count, price, type: r.type, libCount: count, libPrice: price, changed: r.changed == null ? null : Number(r.changed) }];
+      return [Number(r.number), { count, price, type: r.type, libCount: count, libPrice: price }];
     }));
   }
 
