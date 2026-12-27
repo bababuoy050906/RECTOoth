@@ -28,7 +28,7 @@
         if (t && t.tagName === "SCRIPT") fail("Could not load " + String(t.src || "a script").split("/").pop().split("?")[0] + ". If you own this site, check that the file is uploaded next to index.html.");
         else fail("Script error: " + (e.message || "unknown"));
       }, true);
-      setTimeout(function () { fail("The site script did not start. If you own this site, check that appV12.js is uploaded next to index.html."); }, 8000);
+      setTimeout(function () { fail("The site script did not start. If you own this site, check that appV13.js is uploaded next to index.html."); }, 8000);
     })();
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
@@ -37,8 +37,8 @@
   <!-- Leaflet draws the optional meetup map (OpenStreetMap tiles). -->
   <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <!-- Your settings, including the Messenger link. -->
-  <script defer src="config.js?v=20261225b"></script>
-  <script defer src="appV12.js?v=20261225b"></script>
+  <script defer src="config.js?v=20261227b"></script>
+  <script defer src="appV13.js?v=20261227a"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
