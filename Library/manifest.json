@@ -1,19 +1,20 @@
 {
   "app" : "Tooth Library",
   "counts" : {
-    "available" : 1,
+    "available" : 2,
     "markedSold" : 1,
-    "originals" : 2,
+    "originals" : 3,
     "soldOutCopies" : 1
   },
   "currency" : "PHP",
-  "exportedAt" : "2026-12-27T03:24:25Z",
+  "exportedAt" : "2026-12-27T03:40:56Z",
   "root" : "Library",
   "schema" : 3,
   "soldOutFolder" : "SoldOut",
   "standard" : [
     {
-      "count" : 0,
+      "changed" : 1798342843038,
+      "count" : 2,
       "number" : 12,
       "price" : 200,
       "type" : "i",
@@ -393,7 +394,59 @@
       ],
       "type" : "Molars",
       "typeLetter" : "m"
+    },
+    {
+      "base" : "c1",
+      "bottom" : [
+        "c1/c1b1.jpg",
+        "c1/c1b2.jpg",
+        "c1/c1b3.jpg",
+        "c1/c1b4.jpg",
+        "c1/c1b5.jpg",
+        "c1/c1b6.jpg"
+      ],
+      "category" : "class34",
+      "categoryTitle" : "Decay between front teeth (Class III and IV caries)",
+      "copyOf" : null,
+      "files" : [
+        "c1p.jpg",
+        "c1t1.jpg",
+        "c1t2.jpg",
+        "c1t3.jpg",
+        "c1t4.jpg",
+        "c1t5.jpg",
+        "c1t6.jpg",
+        "c1b1.jpg",
+        "c1b2.jpg",
+        "c1b3.jpg",
+        "c1b4.jpg",
+        "c1b5.jpg",
+        "c1b6.jpg",
+        "c1th.jpg"
+      ],
+      "folder" : "c1",
+      "modified" : 1798342798,
+      "name" : "c1",
+      "number" : 1,
+      "preview" : "c1/c1p.jpg",
+      "price" : null,
+      "roman" : null,
+      "romanIndex" : null,
+      "soldOut" : false,
+      "soldOutCopy" : false,
+      "status" : "available",
+      "thumbnail" : "c1/c1th.jpg",
+      "top" : [
+        "c1/c1t1.jpg",
+        "c1/c1t2.jpg",
+        "c1/c1t3.jpg",
+        "c1/c1t4.jpg",
+        "c1/c1t5.jpg",
+        "c1/c1t6.jpg"
+      ],
+      "type" : "Canines",
+      "typeLetter" : "c"
     }
   ],
-  "version" : 1798341865
+  "version" : 1798342856
 }
