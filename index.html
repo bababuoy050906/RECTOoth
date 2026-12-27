@@ -1,17 +1,35 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <!-- ============================================================
+       SITE SWITCH. Change only the letter inside the brackets below.
+         [x]  the site is open and works as normal
+         [y]  the site shows the "under maintenance" page and nothing else
+       After you change it and push, the new setting reaches visitors in about 1 to 10 minutes.
+       ============================================================ -->
+  <script>var SITE_STATUS = "[x]";</script>
+  <script>
+    (function () {
+      var on = String(SITE_STATUS).replace(/[\[\]\s]/g, "").toLowerCase() === "y";
+      window.__rectoothMaintenance = on;
+      if (!on) return;
+      window.__rectoothStarted = true;   // keeps the start-up watchdog quiet
+      document.documentElement.className += " maintenance";
+      var robots = document.createElement("meta"); robots.name = "robots"; robots.content = "noindex";
+      document.head.appendChild(robots);
+    })();
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#e9e7e2">
   <meta name="description" content="Practice teeth for dental students around Recto and Mendiola in Manila. Browse, pick a tooth, and pre-order.">
   <title>RECTOoth | Practice teeth near Recto</title>
+  <script>if (window.__rectoothMaintenance) document.title = "RECTOoth | Back in a few minutes";</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="stylesV8.css?v=20261225b">
+  <link rel="stylesheet" href="stylesV9.css?v=20261227c">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-  <!-- heic2any converts HEIC images in browsers that cannot display them natively. -->
   <script>
     /* If the site script cannot load or start, say so on the loading screen instead of staying on "Starting up". */
     (function () {
@@ -31,14 +49,6 @@
       setTimeout(function () { fail("The site script did not start. If you own this site, check that appV13.js is uploaded next to index.html."); }, 8000);
     })();
   </script>
-  <script defer src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
-  <!-- JSZip reads Library.zip in the browser. -->
-  <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <!-- Leaflet draws the optional meetup map (OpenStreetMap tiles). -->
-  <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-  <!-- Your settings, including the Messenger link. -->
-  <script defer src="config.js?v=20261227b"></script>
-  <script defer src="appV13.js?v=20261227a"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -65,6 +75,17 @@
       <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
     </defs>
   </svg>
+  <main class="maint" id="maintenance" hidden>
+    <div class="maint-art"><img src="maintenance.webp?v=4" width="1810" height="2048" alt="Two dental technicians updating the RECTOoth site on a large tablet, with a tooth model, dental mirror and wrench beside them"></div>
+    <div class="maint-copy">
+      <p class="maint-brand"><svg viewBox="0 0 48 60" width="22" height="27" aria-hidden="true" focusable="false"><path d="M8 12C8 7 11 4 15 4C18 4 20 6 24 6C28 6 30 4 33 4C37 4 40 7 40 12C40 18 39 23 37.5 27C36.5 30 36 34 35.5 39L34.5 50C34.3 53 32.5 55 30 55C27.5 55 26.3 53.5 26 51L25 40C24.8 38.5 23.2 38.5 23 40L22 51C21.7 53.5 20.5 55 18 55C15.5 55 13.7 53 13.5 50L12.5 39C12 34 11.5 30 10.5 27C9 23 8 18 8 12Z" fill="#f8f3e6" stroke="#8c7a46" stroke-width="3" stroke-linejoin="round"/></svg><span>RECTO<span class="brand-accent">oth</span></span></p>
+      <h1>Website is under maintenance</h1>
+      <svg class="maint-rule" viewBox="0 0 220 14" aria-hidden="true" focusable="false"><path d="M3 9C40 3 110 4 217 7" fill="none" stroke="#d8b96e" stroke-width="3" stroke-linecap="round"/></svg>
+      <p class="maint-lead">We are updating the tooth library and stock counts, so ordering is paused for a few minutes. Please come back shortly.</p>
+      <button class="maint-btn" id="maintRetry" type="button">Check again</button>
+      <p class="maint-note" id="maintNote">Pre-orders you already sent are not affected.</p>
+    </div>
+  </main>
   <div class="loader" id="loader" role="status" aria-live="polite">
     <div class="loader-card">
       <div class="loader-orbit" aria-hidden="true">
@@ -383,6 +404,42 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <footer class="site-footer"><span>RECTOoth</span><span>Independent student specimen collection · Sampaloc, Manila</span></footer>
+  <script>
+    /* Loads the site only when the switch at the top of this file is [x]. In [y] nothing else runs,
+       so no stock is read and no order can be sent. */
+    (function () {
+      if (window.__rectoothMaintenance) {
+        var wall = document.getElementById("maintenance"), note = document.getElementById("maintNote");
+        wall.hidden = false;
+        var check = function (manual) {
+          fetch(location.pathname + "?t=" + Date.now(), { cache: "no-store" })
+            .then(function (r) { return r.text(); })
+            .then(function (t) {
+              var m = t.match(/var SITE_STATUS = "([^"]*)"/);
+              var still = m && m[1].replace(/[\[\]\s]/g, "").toLowerCase() === "y";
+              if (m && !still) location.reload();
+              else if (manual) note.textContent = "Still under maintenance. We will reopen soon.";
+            })
+            .catch(function () { if (manual) note.textContent = "Could not check just now. Please try again in a moment."; });
+        };
+        document.getElementById("maintRetry").addEventListener("click", function () { check(true); });
+        setInterval(function () { if (!document.hidden) check(false); }, 60000);
+        return;
+      }
+      var files = [
+        "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js",   // converts HEIC photos
+        "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",        // reads Library.zip
+        "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js",         // meetup map
+        "config.js?v=20261227b",                                              // your settings
+        "appV13.js?v=20261227a"                                               // the site itself
+      ];
+      files.forEach(function (src) {
+        var el = document.createElement("script");
+        el.src = src; el.async = false;   // keeps the order above
+        document.body.appendChild(el);
+      });
+    })();
+  </script>
 </body>
 </html>
 

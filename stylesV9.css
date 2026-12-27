@@ -455,3 +455,58 @@ body.in-personal .chart-btn, body.in-personal .chart-layer { display: none !impo
 
 /* Hidden spam-trap field: off screen, never shown to people */
 .hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+
+/* ---------- Maintenance page (shown only when SITE_STATUS is [y] in index.html) ---------- */
+.maint[hidden] { display: none; }
+html.maintenance body > *:not(#maintenance) { display: none !important; }
+html.maintenance, html.maintenance body { background: #fcf5ee !important; }
+.maint {
+  --maint-bg: #fcf5ee;
+  min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: center; gap: clamp(8px, 3vw, 56px); padding: 0 clamp(20px, 5vw, 84px) 0 0;
+  background: var(--maint-bg); color: var(--ink); overflow: hidden;
+}
+.maint-art { align-self: stretch; display: flex; align-items: center; justify-content: flex-start; min-width: 0; }
+.maint-art img {
+  display: block; width: auto; height: min(100dvh, 94vw); max-width: 100%; object-fit: contain; object-position: left center;
+  border: 0; user-select: none; -webkit-user-drag: none; pointer-events: none;
+}
+.maint-copy { max-width: 520px; padding: 40px 0; }
+.maint-brand { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 clamp(18px, 3.4vh, 34px); font: 600 21px "Newsreader", Georgia, serif; letter-spacing: -.01em; }
+.maint-copy h1 { margin: 0; font: 600 clamp(38px, 4.8vw, 68px)/1.04 "Newsreader", Georgia, serif; letter-spacing: -.02em; text-wrap: balance; }
+.maint-rule { display: block; width: clamp(150px, 16vw, 220px); height: 14px; margin: 14px 0 22px 4px; }
+.maint-lead { margin: 0; max-width: 30em; color: var(--muted-dark); font-size: clamp(16px, 1.35vw, 19px); line-height: 1.6; text-wrap: pretty; }
+.maint-btn {
+  margin: clamp(26px, 4vh, 40px) 0 0; padding: 15px 38px; border: 0; border-radius: 999px; background: var(--accent); color: #fff;
+  font: 600 19px "Newsreader", Georgia, serif; cursor: pointer; box-shadow: 0 8px 18px -8px oklch(57% 0.105 28 / 55%);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.maint-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 22px -8px oklch(57% 0.105 28 / 55%); }
+.maint-btn:focus-visible { outline: 3px solid #d8b96e; outline-offset: 3px; }
+.maint-note { margin: 16px 0 0; color: var(--muted-dark); font-size: 14px; line-height: 1.5; min-height: 1.5em; }
+
+/* tablets in portrait and phones: picture on top, words below */
+@media (max-width: 860px) {
+  .maint { grid-template-columns: 1fr; align-content: center; gap: 0; padding: 0 clamp(22px, 7vw, 56px) 44px; }
+  .maint-art { justify-content: center; margin: 0 calc(clamp(22px, 7vw, 56px) * -1); }
+  .maint-art img { width: min(100%, 560px); height: auto; max-height: 56dvh; margin: 0 auto; object-position: center; }
+  .maint-copy { max-width: 560px; margin: -4vh auto 0; padding: 0; text-align: center; }
+  .maint-brand { justify-content: center; margin-top: 18px; }
+  .maint-rule { margin: 12px auto 18px; }
+  .maint-lead { margin-inline: auto; }
+}
+@media (max-width: 860px) and (orientation: landscape) and (max-height: 520px) {
+  .maint { grid-template-columns: 1fr 1fr; align-items: center; padding: 0 24px 0 0; }
+  .maint-art img { width: auto; height: 100dvh; max-height: none; }
+  .maint-copy { text-align: left; margin: 0; }
+  .maint-brand { justify-content: flex-start; }
+  .maint-rule { margin-left: 4px; }
+  .maint-brand { margin-bottom: 8px; }
+  .maint-copy h1 { font-size: 30px; }
+  .maint-rule { margin: 8px 0 12px 4px; width: 130px; }
+  .maint-lead { font-size: 14px; line-height: 1.5; }
+  .maint-btn { margin-top: 16px; padding: 10px 28px; font-size: 16px; }
+  .maint-note { margin-top: 10px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .maint-btn { transition: none; } }
