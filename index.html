@@ -7,7 +7,7 @@
          [y]  the site shows the "under maintenance" page and nothing else
        After you change it and push, the new setting reaches visitors in about 1 to 10 minutes.
        ============================================================ -->
-  <script>var SITE_STATUS = "[y]";</script>
+  <script>var SITE_STATUS = "[x]";</script>
   <script>
     (function () {
       var on = String(SITE_STATUS).replace(/[\[\]\s]/g, "").toLowerCase() === "y";
@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="stylesV10.css?v=20261227d">
+  <link rel="stylesheet" href="stylesV11.css?v=20261228a">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <script>
     /* If the site script cannot load or start, say so on the loading screen instead of staying on "Starting up". */
@@ -411,10 +411,10 @@
       if (window.__rectoothMaintenance) {
         var wall = document.getElementById("maintenance"), note = document.getElementById("maintNote");
         wall.hidden = false;
-        var art = new Image(); art.className = "maint-svg"; art.width = 4116; art.height = 4092; art.decoding = "async";
+        var art = new Image(); art.className = "maint-svg"; art.width = 4116; art.height = 4092; art.decoding = "async"; art.fetchPriority = "high";
         art.alt = "Two dental technicians updating the RECTOoth site on a large tablet, with a tooth model, dental mirror and wrench beside them";
         art.onerror = function () { art.remove(); };   // if the picture is missing, the words still show
-        art.src = "maintenance.svg?v=1"; document.getElementById("maintArtHolder").appendChild(art);
+        art.src = "maintenanceV3.svg?v=3"; document.getElementById("maintArtHolder").appendChild(art);
         var check = function (manual) {
           fetch(location.pathname + "?t=" + Date.now(), { cache: "no-store" })
             .then(function (r) { return r.text(); })
