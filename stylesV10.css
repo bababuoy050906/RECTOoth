@@ -460,17 +460,20 @@ body.in-personal .chart-btn, body.in-personal .chart-layer { display: none !impo
 /* ---------- Maintenance page (shown only when SITE_STATUS is [y] in index.html) ---------- */
 .maint[hidden] { display: none; }
 html.maintenance body > *:not(#maintenance) { display: none !important; }
-html.maintenance, html.maintenance body { background: #fbf4ee !important; }
+html.maintenance, html.maintenance body { background: #faf5ef !important; }
 .maint {
-  --maint-bg: #fbf4ee;
+  --maint-bg: #faf5ef;
   min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
   align-items: center; gap: clamp(8px, 3vw, 56px); padding: 0 clamp(20px, 5vw, 84px) 0 0;
   background: var(--maint-bg); color: var(--ink); overflow: hidden;
 }
 .maint-art { align-self: stretch; display: flex; align-items: center; justify-content: flex-start; min-width: 0; }
 .maint-svg {
-  display: block; width: min(100%, calc(100dvh * 1.035)); height: auto; aspect-ratio: 2120 / 2048;
+  display: block; width: min(100%, calc(100dvh * 1.006)); height: auto; aspect-ratio: 3180 / 3072;
   border: 0; user-select: none; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 5%, #000 85%, transparent 99%), linear-gradient(to bottom, transparent 0, #000 5%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 5%, #000 85%, transparent 99%), linear-gradient(to bottom, transparent 0, #000 5%, #000 94%, transparent 100%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
 }
 .maint-copy { max-width: 520px; padding: 40px 0; }
 .maint-brand { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 clamp(18px, 3.4vh, 34px); font: 600 21px "Newsreader", Georgia, serif; letter-spacing: -.01em; }
@@ -498,7 +501,7 @@ html.maintenance, html.maintenance body { background: #fbf4ee !important; }
 }
 @media (max-width: 860px) and (orientation: landscape) and (max-height: 520px) {
   .maint { grid-template-columns: 1fr 1fr; align-items: center; padding: 0 24px 0 0; }
-  .maint-svg { width: min(100%, calc(100dvh * 1.035)); max-height: none; margin: 0; }
+  .maint-svg { width: min(100%, calc(100dvh * 1.006)); max-height: none; margin: 0; }
   .maint-copy { text-align: left; margin: 0; }
   .maint-brand { justify-content: flex-start; }
   .maint-rule { margin-left: 4px; }
